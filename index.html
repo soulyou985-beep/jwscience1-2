@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>과학 기말 만점노트</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 친근하고 차분한 과학 공책 — 중1 시험 공부 친구
+   IDEA: 모눈 실험 노트 한 권, 단원마다 색 탭
+   PICTURE: 피스톤 속 기체 입자와 달의 위상 궤도를 직접 움직이는 실험실
+   COLOUR and TYPE: 흰 모눈 바탕, 기체=파랑, 태양계=주황, 힘=빨강 / Jua + Noto Sans KR
+   LAYOUT: 한 열 모바일 앱, 아래 탭 바 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#11151d);--grid:light-dark(#e8eef7,#1a2130);--ink:light-dark(#1b2230,#e9edf4);--sub:light-dark(#5b6576,#9aa5b8);
+--card:light-dark(#ffffff,#181e29);--line:light-dark(#dfe5ee,#2a3343);--soft:light-dark(#f3f6fb,#1d2431);
+--gas:#2f7de1;--sol:#ee8417;--frc:#e2475b;--ok:#1e9e62;--no:#e2475b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap}
+.trow h1{flex:none;font-size:clamp(28px,8vw,44px)}
+.sig{display:inline-block;white-space:nowrap;font-family:Jua,sans-serif;font-size:clamp(19px,5.6vw,38px);line-height:1.1;padding:6px 14px 8px;border-radius:999px;
+background:linear-gradient(90deg,#2f7de1,#ee8417,#e2475b,#ffcf33,#2f7de1);background-size:300% 100%;color:transparent;-webkit-background-clip:text;background-clip:text;
+-webkit-text-stroke:0;filter:drop-shadow(0 3px 0 rgba(0,0,0,.12));animation:shine 4s linear infinite;position:relative}
+.sig::before,.sig::after{content:"✦";position:absolute;font-size:.5em;color:#ffcf33;-webkit-text-fill-color:#ffcf33;animation:tw 1.6s ease-in-out infinite}
+.sig::before{left:-2px;top:0}.sig::after{right:-2px;bottom:4px;color:#e2475b;-webkit-text-fill-color:#e2475b;animation-delay:.8s}
+.sig.mini{font-size:22px;margin:4px auto 0}
+@keyframes shine{to{background-position:300% 0}}
+@keyframes tw{0%,100%{transform:scale(.6) rotate(0);opacity:.5}50%{transform:scale(1.3) rotate(45deg);opacity:1}}
+@media(prefers-reduced-motion:reduce){.sig,.sig::before,.sig::after{animation:none}}
+main{max-width:760px;margin:0 auto;padding:18px 16px 24px}
+h1,h2,h3,.jua{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;line-height:1.15;margin:0}
+h1{font-size:clamp(32px,8vw,44px)}h2{font-size:26px;margin:6px 0 12px}h3{font-size:20px;margin:0 0 8px}
+p{margin:0 0 8px}.sub{color:var(--sub);font-size:14px}
+.view{display:none}.view.on{display:block;animation:up .25s ease}
+@keyframes up{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.view.on{animation:none}.card3d{transition:none!important}}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 0 var(--line)}
+button,select,input{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:700}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:focus-visible,.chip:focus-visible,.opt:focus-visible,.tab:focus-visible{outline:3px solid var(--gas);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:500}
+.chip.on{color:#fff;border-color:transparent}
+.chip.on[data-u=gas]{background:var(--gas)}.chip.on[data-u=sol]{background:var(--sol)}.chip.on[data-u=frc]{background:var(--frc)}.chip.on[data-u=all],.chip.on[data-u=wrong]{background:var(--ink);color:var(--bg)}
+/* home */
+.hero{padding:10px 0 4px}
+.dday{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dnum{font-family:Jua;font-size:40px;color:var(--frc);line-height:1}
+.dday input{min-height:44px;border:1.5px solid var(--line);border-radius:12px;padding:0 10px;background:var(--card);font-size:16px}
+.units{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.unit{border-radius:20px;padding:16px;color:#fff;position:relative;overflow:hidden;cursor:pointer;border:0;text-align:left;width:100%}
+.unit .tag{font-size:13px;opacity:.9}.unit h3{font-size:24px;margin:2px 0 4px}
+.unit .pg{font-size:13px;opacity:.9}
+.bar{height:8px;background:rgba(255,255,255,.35);border-radius:9px;margin-top:10px;overflow:hidden}.bar i{display:block;height:100%;background:#fff;border-radius:9px}
+.unit svg{position:absolute;right:-10px;top:-6px;width:120px;height:120px;opacity:.28}
+.u-gas{background:var(--gas)}.u-sol{background:var(--sol)}.u-frc{background:var(--frc)}
+/* concepts */
+.sec{border-left:5px solid var(--uc,var(--gas))}
+.sec ul{margin:0;padding-left:20px}.sec li{margin:4px 0}
+.tip{background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px}
+.tip b{color:var(--frc)}
+mark{background:light-dark(#fff1a8,#5a4d12);color:inherit;padding:0 2px;border-radius:3px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{background:var(--soft)}
+.scroll{overflow-x:auto}
+/* lab */
+.fig{position:relative;height:300px;border-radius:16px;background:var(--soft);overflow:hidden}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{margin-top:12px}.ctrl label{display:flex;justify-content:space-between;font-weight:700}
+input[type=range]{width:100%;height:44px;accent-color:var(--gas)}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.read div{background:var(--soft);border-radius:12px;padding:8px;text-align:center}
+.read b{display:block;font-family:Jua;font-size:22px}
+.read span{font-size:12px;color:var(--sub)}
+.moonbox{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px;align-items:stretch}
+@media(max-width:520px){.moonbox{grid-template-columns:minmax(0,1fr)}}
+.moonview{background:#0f1630;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;color:#e8ecff;text-align:center}
+.moonview b{font-family:Jua;font-size:26px;font-weight:400}
+/* quiz */
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--sub)}
+.prog{height:8px;background:var(--soft);border-radius:9px;margin:8px 0 14px;overflow:hidden}.prog i{display:block;height:100%;background:var(--ink);transition:width .3s}
+.qtext{font-size:19px;font-weight:700;line-height:1.5;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:left;min-height:52px;padding:12px 14px;margin:8px 0;border-radius:14px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:16px}
+.opt.ok{border-color:var(--ok);background:light-dark(#e6f7ee,#143325)}.opt.no{border-color:var(--no);background:light-dark(#fdebee,#3a1820)}
+.exp{border-radius:14px;padding:12px 14px;margin-top:10px;background:var(--soft);font-size:15px}
+.exp .v{font-family:Jua;font-size:20px}
+.score{font-family:Jua;font-size:64px;line-height:1;text-align:center}
+/* cards */
+.flip{perspective:1000px;height:260px;cursor:pointer;margin:12px 0}
+.card3d{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flip.on .card3d{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;text-align:center;border:1.5px solid var(--line);background:var(--card)}
+.face.front{font-family:Jua;font-size:30px}
+.face.back{transform:rotateY(180deg);font-size:17px;background:var(--soft)}
+.face small{font-family:"Noto Sans KR";font-size:13px;color:var(--sub);margin-top:10px}
+.wlist li{margin:10px 0}
+/* tabs */
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1.5px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:20}
+.tab{border:0;background:none;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--sub);cursor:pointer}
+.tab svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tab.on{color:var(--ink);font-weight:700}
+.foot{text-align:center;font-size:13px;color:var(--sub);margin-top:24px}
+</style>
+</head>
+<body>
+<main>
+
+<!-- HOME -->
+<section class="view on" id="v-home">
+  <div class="hero">
+    <p class="sub">중1 2학기 기말고사 · 천재교과서</p>
+    <div class="trow"><h1>과학 만점노트</h1><div class="sig">Designed by cK</div></div>
+  </div>
+  <div class="card dday">
+    <div><div class="sub">시험까지</div><div class="dnum" id="dnum">D-?</div></div>
+    <label class="sub" style="flex:1">시험 날짜<br><input type="date" id="dinput" aria-label="시험 날짜"></label>
+  </div>
+  <div class="units" id="units"></div>
+  <div class="card">
+    <h3>오늘의 공부 순서</h3>
+    <ol style="margin:0;padding-left:20px">
+      <li><b>개념</b>에서 한 단원을 읽고 <mark>노란 부분</mark>을 외우기</li>
+      <li><b>실험실</b>에서 기체 입자와 달 모양을 직접 움직여 보기</li>
+      <li><b>문제</b> 10개 풀기 → 틀린 문제는 자동으로 오답노트에</li>
+      <li>자기 전 <b>암기카드</b>로 5분 복습</li>
+    </ol>
+  </div>
+  <div class="card">
+    <div class="row" style="justify-content:space-between"><h3 style="margin:0">오답노트 <span id="wcount" class="sub"></span></h3>
+    <button class="btn" id="wretry">다시 풀기</button></div>
+    <ul class="wlist" id="wlist"></ul>
+  </div>
+  <p class="foot">시험 범위 · 과학a 6. 기체의 성질 · 7. 태양계 / 과학b 5. 힘의 작용<br><span class="sig mini">Designed by cK</span></p>
+</section>
+
+<!-- CONCEPT -->
+<section class="view" id="v-con">
+  <h2>개념 정리</h2>
+  <div class="chips" id="cchips"></div>
+  <div id="cbody"></div>
+</section>
+
+<!-- LAB -->
+<section class="view" id="v-lab">
+  <h2>실험실</h2>
+  <div class="card">
+    <h3>기체 입자 실린더</h3>
+    <div class="chips" id="gmode">
+      <button class="chip on" data-u="gas" data-m="boyle">압력 ↔ 부피 (보일)</button>
+      <button class="chip" data-u="gas" data-m="charles">온도 ↔ 부피 (샤를)</button>
+    </div>
+    <div class="fig"><canvas id="gcv" aria-label="피스톤 속 기체 입자 움직임"></canvas></div>
+    <div class="ctrl"><label for="gsl"><span id="glab">압력</span><span id="gval"></span></label>
+    <input type="range" id="gsl" min="1" max="4" step="0.1" value="1"></div>
+    <div class="read">
+      <div><b id="rv"></b><span>부피</span></div>
+      <div><b id="rp"></b><span>압력</span></div>
+      <div><b id="rt"></b><span>온도</span></div>
+    </div>
+    <p class="tip" id="gnote"></p>
+  </div>
+  <div class="card">
+    <h3>달의 위상 만들기</h3>
+    <p class="sub">태양은 왼쪽에 있어요. 날짜를 움직이면 달이 지구 둘레를 서→동(시계 반대 방향)으로 돌아요.</p>
+    <div class="moonbox">
+      <div class="fig" style="height:280px"><svg id="msvg" aria-label="태양·지구·달 배치도"></svg></div>
+      <div class="moonview"><svg id="mface" width="120" height="120" viewBox="0 0 120 120" aria-label="지구에서 본 달 모양"></svg><b id="mname"></b><span id="mday" style="font-size:14px"></span></div>
+    </div>
+    <div class="ctrl"><label for="msl"><span>음력 날짜</span><span id="mval"></span></label>
+    <input type="range" id="msl" min="0" max="29.5" step="0.5" value="7.5"></div>
+    <p class="tip" id="mnote"></p>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section class="view" id="v-quiz">
+  <h2>문제 풀기</h2>
+  <div id="qstart">
+    <div class="chips" id="qchips"></div>
+    <div class="card">
+      <p>범위를 고르고 시작하세요. 보기 순서는 매번 섞여요.</p>
+      <div class="row"><button class="btn main" id="q10">10문제 시작</button><button class="btn" id="qall">이 범위 전부</button></div>
+      <p class="sub" id="qinfo" style="margin-top:10px"></p>
+    </div>
+  </div>
+  <div id="qplay" hidden>
+    <div class="qhead"><span id="qpos"></span><button class="btn" id="qquit" style="min-height:36px;padding:0 12px">그만</button></div>
+    <div class="prog"><i id="qbar"></i></div>
+    <div class="card"><div class="qtext" id="qtext"></div><div id="qopts"></div><div id="qexp"></div></div>
+  </div>
+  <div id="qend" hidden class="card" style="text-align:center"></div>
+</section>
+
+<!-- FLASH -->
+<section class="view" id="v-card">
+  <h2>암기카드</h2>
+  <div class="chips" id="fchips"></div>
+  <div class="flip" id="flip" role="button" tabindex="0" aria-label="카드 뒤집기">
+    <div class="card3d"><div class="face front" id="ffront"></div><div class="face back" id="fback"></div></div>
+  </div>
+  <div class="row" style="justify-content:space-between">
+    <button class="btn" id="fprev">← 이전</button><span class="sub" id="fpos"></span><button class="btn" id="fnext">다음 →</button>
+  </div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="fshuf">섞기</button><span class="sub">카드를 누르면 뒤집혀요</span></div>
+</section>
+</main>
+
+<nav id="nav">
+  <button class="tab on" data-v="home"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H5v-9"/></svg>홈</button>
+  <button class="tab" data-v="con"><svg viewBox="0 0 24 24"><path d="M4 5h7v15H4zM13 5h7v15h-7"/></svg>개념</button>
+  <button class="tab" data-v="lab"><svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 10h14L14 9V3"/></svg>실험실</button>
+  <button class="tab" data-v="quiz"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3 2.4c-.6.2-.5.9-.5 1.6M12 17h.01"/></svg>문제</button>
+  <button class="tab" data-v="card"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="14" height="12" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v10"/></svg>암기</button>
+</nav>
+
+<script>
+{
+const U={gas:{n:'기체의 성질',b:'과학a · 6단원',p:'191–222쪽',c:'var(--gas)'},sol:{n:'태양계',b:'과학a · 7단원',p:'223–255쪽',c:'var(--sol)'},frc:{n:'힘의 작용',b:'과학b · 5단원',p:'151–190쪽',c:'var(--frc)'}};
+
+/* ===== 개념 ===== */
+const C={
+gas:[
+{t:'1. 입자의 운동',l:['물질은 매우 작은 <mark>입자</mark>로 되어 있고, 입자는 <mark>스스로 모든 방향으로 끊임없이 운동</mark>한다.','입자 운동의 증거: <b>확산</b>, <b>증발</b>'],tip:'입자는 눈에 보이지 않아서 <b>모형</b>으로 나타내요.'},
+{t:'2. 확산',l:['<mark>확산</mark>: 입자가 스스로 운동하여 퍼져 나가는 현상','예: 향수·방향제 냄새가 퍼짐, 물에 잉크가 퍼짐, 빵 굽는 냄새, 모기향 냄새','빠르기: <mark>진공 &gt; 기체 &gt; 액체</mark> (방해하는 입자가 적을수록 빠름)','온도가 높을수록 입자 운동이 활발해 확산이 빠르다.'],tip:'<b>시험 함정</b> 진공에서는 방해하는 입자가 없어 가장 빨라요.'},
+{t:'3. 증발',l:['<mark>증발</mark>: 액체 표면의 입자가 스스로 운동하여 기체로 변하는 현상','예: 젖은 빨래가 마름, 어항 물이 줄어듦, 염전에서 소금 얻기, 손 소독제가 금방 마름, 오징어 말리기','잘 일어나는 조건: <mark>온도↑ · 습도↓ · 바람↑ · 표면적(넓이)↑</mark>','아세톤을 전자저울 위에 두면 질량이 줄어든다 → 입자가 공기 중으로 날아감'],tip:'<b>구분</b> 확산=퍼져 나감 / 증발=액체→기체'},
+{t:'4. 기체의 압력',l:['압력: 일정한 넓이에 작용하는 힘','<mark>기체의 압력</mark>: 기체 입자가 운동하며 용기 벽에 <mark>충돌</mark>해서 생기는 힘','기체의 압력은 <mark>모든 방향으로 같은 크기</mark>로 작용 → 풍선이 둥글게 부푼다','충돌 횟수가 많을수록 압력이 크다.','이용: 자동차·자전거 타이어, 축구공, 에어백, 공기 침대, 튜브'],tip:'입자 수가 많거나, 부피가 작거나, 온도가 높으면 충돌 횟수↑ → 압력↑'},
+{t:'5. 압력과 부피 (보일 법칙)',l:['<mark>온도가 일정</mark>할 때 기체의 부피는 압력에 <mark>반비례</mark>한다.','<mark>압력 × 부피 = 일정</mark> → 압력 2배면 부피 ½, 압력 3배면 부피 ⅓','압력↑ → 입자 사이 거리↓, 충돌 횟수↑','<mark>변하지 않는 것: 입자의 수, 크기, 질량</mark>','그래프: 압력이 커질수록 부피가 줄어드는 곡선(반비례)','예: 높은 산에서 과자 봉지가 부풂, 잠수부 공기 방울이 위로 갈수록 커짐, 하늘로 올라간 헬륨 풍선이 커짐, 비행기 이착륙 때 귀가 먹먹함, 입구 막은 주사기 피스톤 누르기'],tip:'<b>계산</b> 1기압·60mL → 3기압이면 60÷3 = <b>20mL</b>'},
+{t:'6. 온도와 부피 (샤를 법칙)',l:['<mark>압력이 일정</mark>할 때 온도가 높아지면 기체의 부피가 <mark>일정한 비율로 증가</mark>한다.','온도↑ → 입자 운동 빨라짐 → 입자 사이 거리↑ → 부피↑','<mark>변하지 않는 것: 입자의 수, 크기, 질량</mark>','그래프: 온도(℃)–부피는 오른쪽 위로 올라가는 직선 (0℃에서도 부피는 0이 아님)','예: 찌그러진 탁구공을 뜨거운 물에 넣으면 펴짐, 열기구, 여름에 타이어가 팽팽해짐, 냉장고에 넣은 빈 페트병이 찌그러짐, 뜨거운 음식 위 랩이 부풂, 추운 곳에서 풍선이 쪼그라듦'],tip:'<b>구분 비법</b> 문제에 “높이·깊이·누르기”→보일, “뜨거운·차가운·여름·겨울”→샤를'}
+],
+sol:[
+{t:'1. 지구의 크기 (에라토스테네스)',l:['가정 ① <mark>지구는 완전한 구</mark> ② <mark>햇빛은 지구에 평행</mark>하게 들어온다.','원리: 원에서 <mark>호의 길이는 중심각의 크기에 비례</mark>','시에네: 하짓날 정오 우물 바닥까지 햇빛 / 알렉산드리아: 막대 그림자 각 <b>7.2°</b>, 두 도시 거리 <b>925km</b>','엇각 관계로 그림자 각(7.2°) = 두 도시의 중심각','<mark>7.2° : 925km = 360° : 지구 둘레</mark> → 약 <b>46,250km</b>','실제(약 40,000km)와 차이: 지구가 완전한 구가 아님, 거리 측정이 정확하지 않음'],tip:'지구 모형 실험: 같은 경도선 위 두 막대, 호의 길이와 중심각을 재서 2πR = 360°×호의 길이 ÷ 중심각'},
+{t:'2. 달의 크기',l:['<mark>닮은 삼각형의 대응변 길이 비</mark>를 이용','동전 지름(d) : 눈~동전 거리(l) = 달 지름(D) : 지구~달 거리(L)','<mark>D = d × L ÷ l</mark>','달의 지름 약 3,500km (지구의 약 ¼)'],tip:'동전이 달을 <b>딱 가리는</b> 위치를 찾는 것이 핵심!'},
+{t:'3. 지구의 자전과 일주 운동',l:['<mark>자전</mark>: 지구가 자전축을 중심으로 <mark>서→동</mark>, 하루에 한 바퀴','결과: 낮과 밤, <mark>천체의 일주 운동</mark>(동→서로 도는 것처럼 보임)','일주 운동 속도: <mark>1시간에 15°</mark> (360° ÷ 24시간)','북쪽 하늘: <mark>북극성 중심 시계 반대 방향</mark>으로 원','동쪽: 오른쪽 위로 떠오름 / 남쪽: 동→서(왼쪽→오른쪽) / 서쪽: 오른쪽 아래로 짐'],tip:'<b>계산</b> 3시간 노출 사진 → 별이 그린 호의 중심각 45°'},
+{t:'4. 지구의 공전과 연주 운동',l:['<mark>공전</mark>: 지구가 태양 둘레를 <mark>서→동</mark>, 1년에 한 바퀴 (하루 약 1°)','결과: <mark>태양의 연주 운동</mark> — 태양이 별자리 사이를 서→동으로 하루 약 1°씩 이동하는 것처럼 보임','<mark>황도</mark>: 태양이 별자리 사이를 지나가는 길 / 황도 12궁','계절마다 보이는 별자리가 달라짐','태양이 있는 쪽 별자리는 볼 수 없고, <mark>한밤중 남쪽 하늘에는 태양 반대편 별자리</mark>가 보인다.'],tip:'<b>구분</b> 일주 운동(하루, 동→서) ← 자전 / 연주 운동(1년, 서→동) ← 공전'},
+{t:'5. 달의 위상 변화',l:['달은 스스로 빛을 내지 못하고 <mark>햇빛을 반사</mark>해서 보인다.','달이 지구 둘레를 공전하며 태양–지구–달의 위치가 바뀌어 모양이 변한다. 주기 약 <b>한 달(29.5일)</b>','<mark>삭(1일) → 초승달(2~3일) → 상현달(7~8일) → 망·보름달(15일) → 하현달(22~23일) → 그믐달(27~28일)</mark>','초승달·상현달: <mark>오른쪽</mark>이 밝음 / 하현달·그믐달: <mark>왼쪽</mark>이 밝음','같은 시각에 보면 달은 매일 <mark>서→동으로 약 13°</mark>씩 이동','달은 늘 같은 면만 보인다 (자전 주기 = 공전 주기)'],tip:'초승달은 해 진 뒤 <b>서쪽</b> 하늘, 보름달은 해 질 무렵 <b>동쪽</b>에서 떠서 밤새 보여요. 실험실에서 직접 돌려 보세요!'},
+{t:'6. 일식과 월식',l:['<mark>일식</mark>: <b>태양–달–지구</b> 일직선, 달이 태양을 가림 → 달이 <mark>삭</mark>일 때','개기 일식(달의 본그림자 지역), 부분 일식(반그림자 지역). 태양의 <mark>오른쪽(서쪽)</mark>부터 가려짐','<mark>월식</mark>: <b>태양–지구–달</b> 일직선, 달이 지구 그림자 속으로 → 달이 <mark>망</mark>일 때','개기 월식 때 달은 <mark>붉은색</mark>으로 보임. 달의 <mark>왼쪽(동쪽)</mark>부터 가려짐','월식은 밤인 지역 어디서나, 일식은 좁은 지역에서만 볼 수 있음','매달 일어나지 않는 이유: 달의 공전 궤도면이 지구의 공전 궤도면과 약 5° 기울어져 있어서'],tip:'<b>외우기</b> 일식=삭(달이 가운데) / 월식=망(지구가 가운데)'},
+{t:'7. 태양계 행성',l:['구성원: 태양, 행성 8개, 위성, 왜소행성, 소행성, 혜성','순서: <mark>수 · 금 · 지 · 화 · 목 · 토 · 천 · 해</mark>'],tbl:'<div class="scroll"><table><tr><th></th><th>지구형 행성<br>(수·금·지·화)</th><th>목성형 행성<br>(목·토·천·해)</th></tr><tr><td>질량·반지름</td><td>작다</td><td>크다</td></tr><tr><td>평균 밀도</td><td>크다</td><td>작다</td></tr><tr><td>위성 수</td><td>없거나 적다</td><td>많다</td></tr><tr><td>고리</td><td>없다</td><td>있다</td></tr><tr><td>표면</td><td>단단한 암석</td><td>단단한 표면 없음(기체)</td></tr></table></div><div class="scroll"><table><tr><th>행성</th><th>특징</th></tr><tr><td>수성</td><td>태양에서 가장 가까움, 대기 거의 없음 → 운석 구덩이 많고 낮밤 온도 차 매우 큼</td></tr><tr><td>금성</td><td>두꺼운 이산화 탄소 대기 → 온실 효과로 표면 온도 가장 높음, 지구에서 가장 밝게 보임</td></tr><tr><td>지구</td><td>액체 상태의 물과 생명체, 위성 1개(달)</td></tr><tr><td>화성</td><td>붉은색(산화 철), 극관, 물이 흐른 흔적, 올림푸스 화산</td></tr><tr><td>목성</td><td>가장 큼, 대적점(거대한 소용돌이), 가로 줄무늬, 희미한 고리</td></tr><tr><td>토성</td><td>뚜렷하고 큰 고리, 밀도가 가장 작음</td></tr><tr><td>천왕성</td><td>청록색, 자전축이 거의 누운 채 공전</td></tr><tr><td>해왕성</td><td>파란색, 대흑점, 태양에서 가장 멂</td></tr></table></div>'},
+{t:'8. 태양',l:['<mark>광구</mark>: 우리 눈에 보이는 태양 표면','• <mark>쌀알 무늬</mark>: 광구 아래 기체의 대류 때문에 생긴 무늬','• <mark>흑점</mark>: 주위보다 <mark>온도가 낮아</mark> 검게 보임. 흑점이 동→서로 이동 → <mark>태양이 자전</mark>한다는 증거','대기(개기 일식 때 잘 보임): <mark>채층</mark>(붉은색 얇은 층), <mark>코로나</mark>(진주색, 가장 바깥, 100만℃ 이상)','<mark>홍염</mark>: 고온의 기체가 불꽃처럼 솟아오름 / <mark>플레어</mark>: 흑점 부근의 폭발','태양 활동이 활발하면: 흑점 수↑, 홍염·플레어 자주, 코로나 커짐','지구 영향: <mark>자기 폭풍, 델린저 현상(무선 통신 장애), 오로라</mark> 자주·넓게, 인공위성 고장, 정전'],tip:'<b>함정</b> 태양 활동이 활발할 때 흑점 수는 <b>많아져요</b>.'},
+{t:'9. 천체 망원경',l:['<mark>대물렌즈</mark>: 빛을 모음 (클수록 밝고 선명) / <mark>접안렌즈</mark>: 상을 확대','경통(렌즈 연결), <mark>보조 망원경</mark>(천체 찾기), 가대(경통 받치고 방향 조절), 균형추, 삼각대','조립 순서: <mark>삼각대 → 가대 → 균형추 → 경통 → 보조 망원경 → 접안렌즈</mark>','관측: 낮은 배율로 먼저 찾고 높은 배율로 자세히','<mark>태양은 절대 맨눈·망원경으로 직접 보지 않는다</mark> (태양 필터 사용)']}
+],
+frc:[
+{t:'1. 힘과 힘의 표시',l:['<mark>힘</mark>: 물체의 <mark>모양</mark>이나 <mark>운동 상태(빠르기·방향)</mark>를 변하게 하는 원인','모양 변화: 찰흙 누르기, 용수철 늘이기 / 운동 상태 변화: 굴러오는 공 멈추기 / 둘 다: 라켓으로 테니스공 치기','단위: <mark>N(뉴턴)</mark>','화살표: <mark>시작점=작용점, 방향=힘의 방향, 길이=힘의 크기</mark>','힘의 3요소: 크기 · 방향 · 작용점'],tip:'2N을 1cm로 그렸다면 6N은 3cm!'},
+{t:'2. 중력',l:['<mark>중력</mark>: 지구가 물체를 <mark>지구 중심 방향</mark>으로 당기는 힘','질량이 클수록 중력이 크다.','예: 사과가 떨어짐, 비·눈이 내림, 폭포, 고드름, 스키 점프, 공을 던지면 휘어져 떨어짐','달의 중력은 지구의 약 <mark>⅙</mark>'],tbl:'<div class="scroll"><table><tr><th></th><th>무게</th><th>질량</th></tr><tr><td>뜻</td><td>물체에 작용하는 중력의 크기</td><td>물체가 가진 고유한 양</td></tr><tr><td>단위</td><td>N</td><td>kg, g</td></tr><tr><td>장소</td><td><mark>장소에 따라 달라짐</mark></td><td><mark>어디서나 같음</mark></td></tr><tr><td>측정</td><td>용수철저울, 가정용 체중계</td><td>윗접시저울, 양팔저울</td></tr></table></div><p class="tip"><b>공식</b> 지구에서 무게(N) = <b>9.8 × 질량(kg)</b><br>질량 60kg → 지구 588N, 달 98N, 질량은 어디서나 60kg</p>'},
+{t:'3. 탄성력',l:['<mark>탄성력</mark>: 모양이 변한 물체가 <mark>원래 모양으로 되돌아가려는 힘</mark>','방향: <mark>작용한 힘(변형시킨 힘)과 반대</mark> / 크기: 작용한 힘과 같다, 많이 변형될수록 크다','용수철이 늘어난 길이는 <mark>매단 추의 무게에 비례</mark>','예: 트램펄린, 활, 장대높이뛰기, 볼펜·스테이플러 용수철, 머리끈, 침대 매트리스, 자동차 완충 장치, 집게'],tip:'<b>계산</b> 1N에 2cm 늘어나면 5N에는 <b>10cm</b>'},
+{t:'4. 마찰력',l:['<mark>마찰력</mark>: 두 물체의 접촉면에서 <mark>운동을 방해</mark>하는 힘','방향: <mark>운동하는(하려는) 방향과 반대</mark>','크기: <mark>접촉면이 거칠수록, 물체의 무게가 클수록</mark> 크다. <mark>접촉면의 넓이와는 관계없다</mark>','빗면 실험: 나무 도막이 미끄러지기 시작할 때 빗면의 기울기가 클수록 마찰력이 크다','밀어도 움직이지 않는 물체: 마찰력 = 민 힘','크게 이용: 등산화 바닥 무늬, 타이어 홈, 눈길 스노체인·모래, 미끄럼 방지 매트, 고무장갑','작게 이용: 윤활유, 스케이트 날, 볼베어링, 워터 슬라이드에 물 뿌리기'],tip:'<b>함정</b> 넓은 면으로 놓든 좁은 면으로 놓든 마찰력은 같아요.'},
+{t:'5. 부력',l:['<mark>부력</mark>: 액체나 기체 속 물체를 <mark>위로 밀어 올리는 힘</mark>','방향: <mark>중력과 반대(위쪽)</mark>','크기: <mark>공기 중 무게 − 물속 무게</mark>','물에 잠긴 부피가 클수록 부력이 크다.','물에 떠 있는 물체: <mark>부력 = 무게</mark>','예: 배, 구명조끼, 튜브, 열기구, 헬륨 풍선, 잠수함(물을 넣고 빼서 뜨고 가라앉음), 물속에서 친구를 들면 가벼움'],tip:'<b>계산</b> 공기 중 10N, 물속 7N → 부력 <b>3N</b>'}
+]};
+
+/* ===== 문제 [질문, 보기, 정답번호, 해설] ===== */
+const Q={
+gas:[
+['향수를 뿌리면 방 전체에 냄새가 퍼지는 현상은?',['확산','증발','응결','승화'],0,'입자가 스스로 운동하여 퍼져 나가는 현상이 확산이에요.'],
+['다음 중 증발의 예가 아닌 것은?',['젖은 빨래가 마른다','어항의 물이 줄어든다','염전에서 소금을 얻는다','물에 떨어뜨린 잉크가 퍼진다'],3,'잉크가 퍼지는 것은 확산이에요.'],
+['증발이 잘 일어나는 조건으로 옳은 것은?',['온도가 낮을 때','습도가 높을 때','바람이 잘 불 때','표면적이 좁을 때'],2,'온도↑, 습도↓, 바람↑, 표면적↑일 때 증발이 잘 돼요.'],
+['확산이 가장 빠르게 일어나는 곳은?',['물속','공기 중','진공 속','기름 속'],2,'진공에는 방해하는 입자가 없어서 가장 빨라요.'],
+['기체의 압력이 생기는 까닭은?',['입자의 크기가 커져서','입자가 서로 끌어당겨서','입자가 운동하며 용기 벽에 충돌해서','입자의 질량이 늘어나서'],2,'기체 입자가 용기 벽에 충돌하면서 압력이 생겨요.'],
+['기체의 압력은 모든 방향으로 같은 크기로 작용한다.',['O','X'],0,'그래서 풍선이 둥글게 부풀어요.'],
+['온도가 일정할 때 기체에 가하는 압력을 2배로 하면 부피는?',['2배','변화 없음','½배','4배'],2,'보일 법칙: 압력과 부피는 반비례해요.'],
+['온도가 일정할 때 1기압에서 60mL인 기체에 3기압을 가하면 부피는?',['20mL','30mL','120mL','180mL'],0,'압력×부피 = 일정 → 1×60 = 3×V, V = 20mL'],
+['2기압에서 부피가 30mL인 기체를 온도 변화 없이 1기압으로 하면 부피는?',['15mL','30mL','60mL','90mL'],2,'2×30 = 1×V → V = 60mL'],
+['압력과 부피의 관계(보일 법칙)로 설명할 수 있는 현상은?',['찌그러진 탁구공을 뜨거운 물에 넣으면 펴진다','열기구가 떠오른다','높은 산에 올라가면 과자 봉지가 부푼다','여름에 자동차 타이어가 팽팽해진다'],2,'높은 곳일수록 바깥 압력이 작아져 부피가 커져요. 나머지는 온도와 부피(샤를 법칙)!'],
+['온도와 부피의 관계(샤를 법칙)로 설명할 수 있는 현상은?',['잠수부가 내뿜은 공기 방울이 올라갈수록 커진다','비행기가 이륙할 때 귀가 먹먹하다','냉장고에 넣은 빈 페트병이 찌그러진다','입구를 막은 주사기의 피스톤을 누르면 부피가 줄어든다'],2,'온도가 낮아져 페트병 속 기체 부피가 줄어든 것이에요.'],
+['입구를 막은 주사기의 피스톤을 눌렀을 때 변하지 않는 것은?',['기체의 부피','기체의 압력','입자 사이의 거리','기체 입자의 개수'],3,'부피·거리는 줄고 압력·충돌 횟수는 늘지만, 입자 수·크기·질량은 그대로예요.'],
+['압력이 일정할 때 기체의 온도를 높이면 일어나는 변화로 옳은 것은?',['입자의 크기가 커진다','입자의 개수가 늘어난다','입자의 운동이 빨라진다','입자 사이의 거리가 줄어든다'],2,'온도↑ → 입자 운동 빨라짐 → 입자 사이 거리↑ → 부피↑'],
+['압력이 일정할 때 기체의 온도(℃)와 부피의 관계 그래프 모양은?',['온도가 높을수록 부피가 일정하게 커지는 직선','온도가 높을수록 부피가 줄어드는 곡선','온도와 관계없이 수평인 직선','원점을 지나는 반비례 곡선'],0,'온도가 높아지면 부피가 일정한 비율로 증가해요. 0℃에서도 부피는 0이 아니에요.'],
+['잠수부가 내뿜은 공기 방울이 수면으로 올라갈수록 어떻게 되는가?',['작아진다','커진다','그대로이다','사라진다'],1,'위로 갈수록 물의 압력이 작아져 부피가 커져요(보일 법칙).'],
+['기체의 부피가 커지면 기체 입자 하나의 크기도 커진다.',['O','X'],1,'입자의 크기는 변하지 않고 입자 사이의 거리가 멀어져요.'],
+['전자저울 위에 아세톤을 올려두었더니 질량이 점점 줄었다. 이와 관련된 현상은?',['증발','응결','확산','액화'],0,'아세톤 입자가 표면에서 기체가 되어 공기 중으로 날아갔어요.'],
+['찬물과 뜨거운 물에 잉크를 한 방울씩 떨어뜨렸다. 더 빨리 퍼지는 쪽과 이유는?',['찬물, 입자가 작아서','뜨거운 물, 입자 운동이 활발해서','찬물, 입자 운동이 느려서','둘이 같다'],1,'온도가 높을수록 입자 운동이 활발해 확산이 빨라요.'],
+['온도가 일정할 때 압력이 커지면 기체 입자가 벽에 충돌하는 횟수는?',['줄어든다','늘어난다','변하지 않는다','0이 된다'],1,'부피가 줄어 같은 넓이에 더 자주 부딪혀요.'],
+['겨울철 바깥에 둔 풍선이 쪼그라드는 까닭은?',['입자 수가 줄어서','온도가 낮아져 입자 운동이 느려졌기 때문에','압력이 낮아져서','입자가 작아져서'],1,'온도↓ → 입자 운동 느려짐 → 부피↓ (샤를 법칙)']
+],
+sol:[
+['에라토스테네스가 지구 크기를 구할 때 세운 가정 두 가지는?',['지구는 완전한 구, 햇빛은 평행하다','지구는 평평하다, 햇빛은 퍼진다','지구는 자전한다, 태양은 멈춰 있다','달은 둥글다, 햇빛은 평행하다'],0,'지구는 완전한 구형이고 햇빛은 지구 어디에나 평행하게 들어온다고 가정했어요.'],
+['막대 그림자 각이 7.2°, 두 도시 거리가 925km일 때 지구 둘레는?',['약 4,625km','약 25,000km','약 46,250km','약 92,500km'],2,'7.2° : 925km = 360° : x → x = 925 × 50 = 46,250km'],
+['에라토스테네스 방법에 쓰인 수학 원리는?',['피타고라스 정리','원에서 호의 길이는 중심각에 비례','삼각형 넓이 공식','원의 넓이 공식'],1,'호의 길이 : 중심각 = 원의 둘레 : 360°'],
+['달의 크기를 측정할 때 이용하는 원리는?',['닮은 삼각형의 비','호의 길이와 중심각','빛의 반사','지구의 자전'],0,'동전 지름 : 눈~동전 거리 = 달 지름 : 지구~달 거리'],
+['지름 1cm 동전을 눈에서 110cm 떨어뜨리니 달이 딱 가려졌다. 지구~달 거리를 약 384,000km라 하면 달의 지름은?',['약 350km','약 3,500km','약 35,000km','약 12,800km'],1,'D = 1 × 384,000 ÷ 110 ≈ 3,490km'],
+['북쪽 하늘에서 별의 일주 운동 모습으로 옳은 것은?',['북극성 중심 시계 방향, 1시간에 15°','북극성 중심 시계 반대 방향, 1시간에 15°','북극성 중심 시계 반대 방향, 1시간에 1°','남쪽에서 북쪽으로 직선 이동'],1,'지구가 서→동으로 자전하므로 북쪽 하늘의 별은 시계 반대 방향으로 1시간에 15°씩 돌아요.'],
+['별을 3시간 동안 사진 찍었다. 북극성 둘레 별이 그린 호의 중심각은?',['15°','30°','45°','90°'],2,'15° × 3시간 = 45°'],
+['천체의 일주 운동이 나타나는 까닭은?',['지구의 공전','지구의 자전','달의 공전','태양의 자전'],1,'지구가 하루에 한 바퀴 자전하기 때문이에요.'],
+['태양이 별자리 사이를 서→동으로 하루 약 1°씩 이동하는 것처럼 보이는 까닭은?',['지구의 자전','지구의 공전','달의 공전','태양의 자전'],1,'태양의 연주 운동은 지구 공전 때문이에요.'],
+['어느 날 한밤중 남쪽 하늘에 보이는 별자리는?',['태양이 있는 쪽 별자리','태양과 반대쪽 별자리','북극성 부근 별자리','매일 같은 별자리'],1,'한밤중에 남쪽은 태양 반대 방향이에요. 태양 쪽 별자리는 낮이라 안 보여요.'],
+['해가 진 직후 서쪽 하늘에 오른쪽이 가늘게 빛나는 달이 보였다. 이 달은?',['그믐달','초승달','하현달','보름달'],1,'초승달(음력 2~3일)은 저녁 서쪽 하늘에서 오른쪽이 가늘게 보여요.'],
+['상현달의 모양으로 옳은 것은?',['오른쪽 반원이 밝다','왼쪽 반원이 밝다','둥글게 다 밝다','전혀 보이지 않는다'],0,'상현달(음력 7~8일)은 오른쪽 반원이 밝아요.'],
+['일식이 일어날 수 있는 달의 위상은?',['삭','상현','망','하현'],0,'태양–달–지구 순서로 늘어설 때, 즉 삭일 때 일어나요.'],
+['월식이 일어날 때 세 천체의 배열은?',['태양–달–지구','태양–지구–달','지구–태양–달','달–태양–지구'],1,'지구 그림자 속으로 달이 들어가요. 이때 달은 망(보름달)!'],
+['같은 시각에 매일 달을 관측하면 달의 위치는?',['동→서로 약 13°씩 이동','서→동으로 약 13°씩 이동','서→동으로 약 1°씩 이동','변하지 않는다'],1,'달이 지구 둘레를 서→동으로 공전하기 때문이에요.'],
+['월식 때 달은 어느 쪽부터 가려지는가?',['오른쪽(서쪽)','왼쪽(동쪽)','위쪽','아래쪽'],1,'달이 서→동으로 움직이며 지구 그림자에 들어가서 왼쪽(동쪽)부터 가려져요. 일식 때 태양은 오른쪽(서쪽)부터!'],
+['지구형 행성의 특징으로 옳은 것은?',['고리가 있다','평균 밀도가 크다','위성이 많다','반지름이 크다'],1,'지구형 행성은 질량·반지름이 작고 밀도가 크며 고리가 없어요.'],
+['목성형 행성에 해당하지 않는 것은?',['토성','천왕성','화성','해왕성'],2,'화성은 지구형 행성이에요. 목성형은 목·토·천·해.'],
+['두꺼운 이산화 탄소 대기 때문에 표면 온도가 가장 높은 행성은?',['수성','금성','화성','목성'],1,'금성은 온실 효과가 커서 태양에 가장 가까운 수성보다도 뜨거워요.'],
+['극관과 물이 흐른 흔적이 있고 붉게 보이는 행성은?',['금성','화성','목성','천왕성'],1,'화성은 표면의 산화 철 때문에 붉게 보여요.'],
+['자전축이 거의 누운 채로 공전하는 행성은?',['토성','천왕성','해왕성','수성'],1,'천왕성은 자전축이 공전 궤도면과 거의 나란해요.'],
+['태양의 흑점이 검게 보이는 까닭은?',['구멍이 뚫려서','주위보다 온도가 낮아서','달의 그림자라서','주위보다 온도가 높아서'],1,'흑점은 주위보다 온도가 낮아 어둡게 보여요.'],
+['흑점의 위치가 동→서로 이동하는 것으로 알 수 있는 사실은?',['태양이 자전한다','지구가 자전한다','태양이 공전한다','흑점이 커진다'],0,'흑점 이동은 태양이 자전한다는 증거예요.'],
+['태양 활동이 활발할 때 나타나는 현상이 아닌 것은?',['흑점 수가 줄어든다','오로라가 자주 나타난다','델린저 현상(통신 장애)이 생긴다','자기 폭풍이 생긴다'],0,'태양 활동이 활발하면 흑점 수가 많아져요.'],
+['개기 일식 때 잘 관찰되는, 진주색으로 퍼져 보이는 태양의 가장 바깥 대기는?',['광구','채층','코로나','쌀알 무늬'],2,'코로나는 온도가 100만℃ 이상인 태양의 가장 바깥 대기예요.'],
+['천체 망원경에서 빛을 모으는 부분은?',['접안렌즈','대물렌즈','보조 망원경','가대'],1,'대물렌즈는 빛을 모으고, 접안렌즈는 상을 확대해요.'],
+['천체 망원경을 조립할 때 가장 마지막에 끼우는 것은?',['삼각대','가대','경통','접안렌즈'],3,'삼각대 → 가대 → 균형추 → 경통 → 보조 망원경 → 접안렌즈']
+],
+frc:[
+['힘의 단위는?',['kg','N','m/s','g'],1,'힘의 단위는 N(뉴턴)이에요.'],
+['힘을 화살표로 나타낼 때 화살표의 길이가 뜻하는 것은?',['힘의 방향','힘의 크기','작용점','물체의 질량'],1,'시작점=작용점, 방향=힘의 방향, 길이=힘의 크기'],
+['2N을 1cm로 나타낸다면 8N은 몇 cm로 그려야 하는가?',['2cm','4cm','8cm','16cm'],1,'8 ÷ 2 = 4cm'],
+['힘에 의해 물체의 모양과 운동 상태가 모두 변하는 예는?',['찰흙을 손으로 누른다','굴러가는 공이 멈춘다','라켓으로 테니스공을 친다','용수철을 늘인다'],2,'공이 찌그러지고(모양) 날아가는 방향·빠르기(운동 상태)도 바뀌어요.'],
+['지구에서 중력의 방향은?',['지구 중심 방향','물체가 움직이는 방향','항상 북쪽','지표면과 나란한 방향'],0,'중력은 지구 중심을 향해요.'],
+['질량에 대한 설명으로 옳은 것은?',['단위는 N이다','장소에 따라 달라진다','용수철저울로 측정한다','장소에 관계없이 일정하다'],3,'질량은 물체의 고유한 양이라 어디서나 같아요.'],
+['지구에서 질량이 6kg인 물체의 무게는?',['6N','9.8N','58.8N','60N'],2,'무게 = 9.8 × 6 = 58.8N'],
+['지구에서 무게가 60N인 물체를 달에서 재면 무게는?',['10N','60N','360N','6N'],0,'달의 중력은 지구의 약 ⅙ → 60 ÷ 6 = 10N'],
+['지구에서 질량이 30kg인 사람이 달에 가면 질량은?',['5kg','30kg','180kg','294kg'],1,'질량은 장소가 바뀌어도 같아요.'],
+['어디에서 재도 같은 값이 나오는 측정 도구는?',['용수철저울','가정용 체중계','윗접시저울','고무줄 저울'],2,'윗접시저울·양팔저울은 질량을 재요.'],
+['탄성력의 방향으로 옳은 것은?',['작용한 힘과 같은 방향','작용한 힘과 반대 방향','항상 아래쪽','항상 위쪽'],1,'원래 모양으로 돌아가려는 힘이라 작용한 힘과 반대예요.'],
+['1N의 추를 매달면 2cm 늘어나는 용수철에 5N을 매달면 늘어난 길이는?',['2.5cm','5cm','7cm','10cm'],3,'늘어난 길이는 무게에 비례 → 2 × 5 = 10cm'],
+['탄성력을 이용한 예가 아닌 것은?',['트램펄린','활','장대높이뛰기','등산화 바닥의 무늬'],3,'등산화 바닥 무늬는 마찰력을 크게 하는 예예요.'],
+['마찰력의 방향은?',['운동 방향과 같은 방향','운동 방향과 반대 방향','지구 중심 방향','위쪽'],1,'마찰력은 운동을 방해하므로 운동(하려는) 방향과 반대예요.'],
+['마찰력의 크기에 영향을 주지 않는 것은?',['접촉면의 거칠기','물체의 무게','접촉면의 넓이','물체를 누르는 정도'],2,'접촉면의 넓이와 마찰력은 관계없어요.'],
+['같은 나무 도막을 빗면에 올리고 기울여 미끄러지기 시작하는 각도를 쟀다. 각이 가장 큰 빗면은?',['유리판','사포','플라스틱판','비닐을 깐 판'],1,'가장 거친 사포의 마찰력이 커서 더 많이 기울여야 미끄러져요.'],
+['마찰력을 작게 하여 이용하는 예는?',['자동차 타이어의 홈','눈길의 스노체인','기계에 윤활유 칠하기','미끄럼 방지 매트'],2,'윤활유, 볼베어링, 스케이트 날은 마찰력을 줄여요.'],
+['정지해 있는 상자를 10N으로 밀었는데 움직이지 않았다. 이때 마찰력은?',['0N','5N','10N','20N'],2,'움직이지 않으면 마찰력 = 민 힘 = 10N'],
+['부력의 방향은?',['아래쪽','위쪽(중력과 반대)','물체가 움직이는 방향','옆쪽'],1,'부력은 물체를 위로 밀어 올려요.'],
+['공기 중에서 15N인 물체를 물에 완전히 넣었더니 9N이었다. 부력은?',['6N','9N','15N','24N'],0,'부력 = 15 − 9 = 6N'],
+['부력을 이용한 예가 아닌 것은?',['구명조끼','열기구','배','볼펜 속 용수철'],3,'볼펜 용수철은 탄성력이에요.'],
+['물 위에 떠 있는 배에 작용하는 부력과 배의 무게의 관계는?',['부력 > 무게','부력 = 무게','부력 < 무게','부력은 0'],1,'떠서 멈춰 있으면 두 힘이 같아요.'],
+['물에 잠긴 부피가 클수록 부력이 크다.',['O','X'],0,'잠긴 부피가 클수록 밀어 올리는 힘이 커져요.'],
+['물체의 무게는 달에서 지구의 약 ⅙이다.',['O','X'],0,'달의 중력이 지구의 약 ⅙이라 무게도 ⅙. 질량은 같아요!']
+]};
+
+/* 암기카드 [앞, 뒤] */
+const F={
+gas:[['확산','입자가 스스로 운동하여 퍼져 나가는 현상<br>예) 향수 냄새, 잉크 퍼짐'],['증발','액체 표면의 입자가 기체로 변하는 현상<br>예) 빨래가 마름'],['증발 잘 되는 조건','온도↑ 습도↓ 바람↑ 표면적↑'],['확산 빠르기','진공 > 기체 > 액체'],['기체의 압력','기체 입자가 용기 벽에 충돌해서 생기는 힘<br>모든 방향으로 같은 크기'],['보일 법칙','온도 일정: 압력 × 부피 = 일정<br>(반비례)'],['샤를 법칙','압력 일정: 온도↑ → 부피 일정한 비율로↑'],['변하지 않는 것','입자의 수 · 크기 · 질량'],['과자 봉지가 산에서 부풂','보일 법칙 (압력↓ 부피↑)'],['찌그러진 탁구공 + 뜨거운 물','샤를 법칙 (온도↑ 부피↑)']],
+sol:[['에라토스테네스 가정','① 지구는 완전한 구<br>② 햇빛은 평행'],['지구 둘레 비례식','7.2° : 925km = 360° : 둘레<br>≈ 46,250km'],['달 크기 측정','닮은 삼각형<br>D = d × L ÷ l'],['일주 운동','지구 자전 때문, 동→서<br>1시간에 15°'],['연주 운동','지구 공전 때문, 태양이 별자리 사이를 서→동<br>하루 약 1°'],['북쪽 하늘 별','북극성 중심 시계 반대 방향'],['초승달','음력 2~3일, 저녁 서쪽 하늘<br>오른쪽이 가늘게'],['상현달','음력 7~8일, 오른쪽 반원'],['하현달','음력 22~23일, 왼쪽 반원'],['일식','태양–달–지구, 삭<br>태양 오른쪽부터 가려짐'],['월식','태양–지구–달, 망<br>달 왼쪽부터, 개기 월식 땐 붉은 달'],['지구형 행성','수·금·지·화<br>작고 밀도 큼, 고리 없음'],['목성형 행성','목·토·천·해<br>크고 밀도 작음, 위성 많고 고리 있음'],['흑점','주위보다 온도 낮아 검게 보임<br>이동 → 태양 자전 증거'],['태양 활동 활발','흑점↑ 홍염·플레어↑<br>자기 폭풍, 델린저 현상, 오로라'],['대물렌즈 / 접안렌즈','빛을 모음 / 상을 확대']],
+frc:[['힘','모양이나 운동 상태를 변하게 하는 원인<br>단위 N'],['화살표','시작점=작용점, 방향=방향, 길이=크기'],['중력','지구 중심 방향으로 당기는 힘'],['무게 vs 질량','무게: 중력 크기, N, 장소 따라 변함<br>질량: kg, 어디서나 같음'],['무게 공식','무게(N) = 9.8 × 질량(kg)'],['달에서의 무게','지구의 약 ⅙ (질량은 같음)'],['탄성력','원래 모양으로 되돌아가려는 힘<br>작용한 힘과 반대 방향'],['용수철 늘어난 길이','매단 무게에 비례'],['마찰력','운동 방향과 반대<br>거칠수록·무거울수록↑, 넓이와 무관'],['부력','위로 밀어 올리는 힘<br>공기 중 무게 − 물속 무게'],['떠 있는 물체','부력 = 무게']]
+};
+
+/* ===== 저장 ===== */
+const store={get(k,d){try{const v=localStorage.getItem('sci_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('sci_'+k,JSON.stringify(v))}catch(e){}}};
+let stats=store.get('stats',{}); // id -> {r,w}
+let wrong=store.get('wrong',[]);
+const ALL=[];for(const u in Q)Q[u].forEach((q,i)=>ALL.push({id:u+i,u,q:q[0],o:q[1],a:q[2],e:q[3]}));
+const byId=id=>ALL.find(x=>x.id===id);
+const $=s=>document.querySelector(s);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ===== 탭 ===== */
+function go(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.v===v));if(v==='home')renderHome();if(v==='lab')labResize();scrollTo(0,0)}
+$('#nav').addEventListener('click',e=>{const t=e.target.closest('.tab');if(t)go(t.dataset.v)});
+
+/* ===== 홈 ===== */
+const icons={gas:'<svg viewBox="0 0 100 100"><g fill="#fff"><circle cx="30" cy="30" r="9"/><circle cx="65" cy="25" r="9"/><circle cx="50" cy="60" r="9"/><circle cx="80" cy="70" r="9"/><circle cx="22" cy="75" r="9"/></g></svg>',sol:'<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="18" fill="#fff"/><ellipse cx="50" cy="50" rx="44" ry="16" fill="none" stroke="#fff" stroke-width="5"/></svg>',frc:'<svg viewBox="0 0 100 100"><path d="M10 50h65M60 32l20 18-20 18" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>'};
+function unitRate(u){let r=0,n=0;Q[u].forEach((q,i)=>{const s=stats[u+i];if(s){n++;if(s.last)r++}});return{r,n,t:Q[u].length}}
+function renderHome(){
+  $('#units').innerHTML=Object.keys(U).map(u=>{const s=unitRate(u);const pct=Math.round(s.r/s.t*100);return `<button class="unit u-${u}" data-u="${u}">${icons[u]}<div class="tag">${U[u].b} · ${U[u].p}</div><h3>${U[u].n}</h3><div class="pg">맞힌 문제 ${s.r} / ${s.t} · 푼 문제 ${s.n}</div><div class="bar"><i style="width:${pct}%"></i></div></button>`}).join('');
+  $('#wcount').textContent=wrong.length?`${wrong.length}문제`:'';
+  $('#wlist').innerHTML=wrong.length?wrong.slice(0,8).map(id=>{const q=byId(id);return q?`<li><b style="color:${U[q.u].c}">[${U[q.u].n}]</b> ${esc(q.q)}<br><span class="sub">정답: ${esc(q.o[q.a])}</span></li>`:''}).join('')+(wrong.length>8?`<li class="sub">외 ${wrong.length-8}문제</li>`:''):'<li class="sub" style="list-style:none;margin-left:-20px">아직 틀린 문제가 없어요. 문제를 풀면 여기에 쌓여요.</li>';
+  $('#wretry').disabled=!wrong.length;
+  dday();
+}
+$('#units').addEventListener('click',e=>{const b=e.target.closest('.unit');if(b){cu=b.dataset.u;renderCon();go('con')}});
+$('#wretry').addEventListener('click',()=>{if(wrong.length){startQuiz(shuffle(wrong.map(byId).filter(Boolean)));go('quiz')}});
+function dday(){const v=store.get('dday','');$('#dinput').value=v;if(!v){$('#dnum').textContent='D-?';return}const t=new Date(v+'T00:00:00'),n=new Date();n.setHours(0,0,0,0);const d=Math.round((t-n)/864e5);$('#dnum').textContent=d>0?'D-'+d:d===0?'D-DAY':'시험 끝!'}
+$('#dinput').addEventListener('change',e=>{store.set('dday',e.target.value);dday()});
+
+/* ===== 개념 ===== */
+let cu='gas';
+function chipRow(el,list,cur,fn){el.innerHTML=list.map(([k,n])=>`<button class="chip${k===cur?' on':''}" data-u="${k}">${n}</button>`).join('');el.onclick=e=>{const c=e.target.closest('.chip');if(c)fn(c.dataset.u)}}
+function renderCon(){
+  chipRow($('#cchips'),Object.keys(U).map(k=>[k,U[k].n]),cu,k=>{cu=k;renderCon()});
+  $('#cbody').innerHTML=`<p class="sub">${U[cu].b} · ${U[cu].p}</p>`+C[cu].map(s=>`<div class="card sec" style="--uc:${U[cu].c}"><h3>${s.t}</h3><ul>${s.l.map(x=>`<li>${x}</li>`).join('')}</ul>${s.tbl||''}${s.tip?`<p class="tip">${s.tip}</p>`:''}</div>`).join('')+`<div class="row"><button class="btn main" id="cgo">이 단원 문제 풀기</button></div>`;
+  $('#cgo').onclick=()=>{qu=cu;renderQStart();startQuiz(shuffle(ALL.filter(x=>x.u===cu)).slice(0,10));go('quiz')};
+}
+renderCon();
+
+/* ===== 기체 실험실 ===== */
+const cv=$('#gcv'),ctx=cv.getContext('2d');let gm='boyle',W=0,H=0,parts=[],hits=0,hitRate=0;
+for(let i=0;i<34;i++)parts.push({x:Math.random(),y:Math.random(),a:Math.random()*Math.PI*2});
+function labResize(){const r=cv.getBoundingClientRect();const d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;ctx.setTransform(d,0,0,d,0,0)}
+new ResizeObserver(labResize).observe(cv);
+function gState(){const v=+$('#gsl').value;if(gm==='boyle')return{P:v,T:25,V:60/v};const T=v;return{P:1,T,V:30*(T+273)/273}}
+function gUI(){const s=gState();
+  $('#glab').textContent=gm==='boyle'?'바깥 압력 (기압)':'온도 (℃)';
+  $('#gval').textContent=gm==='boyle'?s.P.toFixed(1)+' 기압':Math.round(s.T)+' ℃';
+  $('#rv').textContent=s.V.toFixed(gm==='boyle'?0:1)+'mL';$('#rp').textContent=s.P.toFixed(1)+'기압';$('#rt').textContent=Math.round(s.T)+'℃';
+  $('#gnote').innerHTML=gm==='boyle'?`온도는 25℃로 그대로. 압력을 높이면 부피가 줄고 입자가 벽에 <b>더 자주</b> 부딪혀요. 압력×부피 = ${(s.P*s.V).toFixed(0)} (항상 일정!) · 입자 수 34개 그대로`:`압력은 1기압 그대로. 온도를 높이면 입자가 <b>더 빨리</b> 움직이고 피스톤을 밀어 올려 부피가 커져요. 입자 수 34개 그대로, 크기도 그대로!`;
+}
+document.querySelectorAll('#gmode .chip').forEach(c=>c.onclick=()=>{gm=c.dataset.m;document.querySelectorAll('#gmode .chip').forEach(x=>x.classList.toggle('on',x===c));const s=$('#gsl');if(gm==='boyle'){s.min=1;s.max=4;s.step=.1;s.value=1}else{s.min=-50;s.max=150;s.step=1;s.value=25}gUI()});
+$('#gsl').addEventListener('input',gUI);gUI();
+let pistonY=null;
+function gDraw(){
+  if(W&&$('#v-lab').classList.contains('on')){
+    const s=gState();const cx=W/2,cw=Math.min(220,W*.5),left=cx-cw/2,bottom=H-20,maxH=H-60;
+    const vmax=gm==='boyle'?60:30*423/273;const target=bottom-maxH*(s.V/vmax);
+    pistonY=pistonY==null?target:pistonY+(target-pistonY)*.12;
+    const cs=getComputedStyle(document.documentElement);const ink=cs.getPropertyValue('--ink');
+    ctx.clearRect(0,0,W,H);
+    // 실린더
+    ctx.strokeStyle=ink;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(left,20);ctx.lineTo(left,bottom);ctx.lineTo(left+cw,bottom);ctx.lineTo(left+cw,20);ctx.stroke();
+    // 온도 색
+    const hue=gm==='charles'?Math.max(0,Math.min(1,(s.T+50)/200)):0.4;
+    ctx.fillStyle=`hsla(${210-hue*200},80%,60%,.15)`;ctx.fillRect(left+2,pistonY+8,cw-4,bottom-pistonY-10);
+    // 입자
+    const sp=0.006*Math.sqrt((s.T+273)/298);const top=pistonY+10;
+    let h=0;
+    parts.forEach(p=>{p.x+=Math.cos(p.a)*sp;p.y+=Math.sin(p.a)*sp*(maxH/(bottom-top||1));
+      if(p.x<0){p.x=0;p.a=Math.PI-p.a;h++}if(p.x>1){p.x=1;p.a=Math.PI-p.a;h++}
+      if(p.y<0){p.y=0;p.a=-p.a;h++}if(p.y>1){p.y=1;p.a=-p.a;h++}
+      const px=left+10+p.x*(cw-20),py=top+8+p.y*Math.max(4,bottom-top-16);
+      ctx.beginPath();ctx.arc(px,py,6,0,7);ctx.fillStyle='#2f7de1';ctx.fill()});
+    hitRate=hitRate*.95+h*.05;
+    // 피스톤
+    ctx.fillStyle=ink;ctx.fillRect(left+3,pistonY,cw-6,8);ctx.fillRect(cx-5,4,10,pistonY-4);
+    // 추(압력)
+    if(gm==='boyle'){const n=Math.round((s.P-1)*2);for(let i=0;i<n;i++){ctx.fillStyle='#e2475b';ctx.fillRect(cx-28,pistonY-14-i*12,56,10)}}
+    ctx.fillStyle=ink;ctx.font='13px "Noto Sans KR"';ctx.fillText('충돌 '+(hitRate*60).toFixed(0)+'회/초',left+cw+8>W-80?8:left+cw+8,bottom-4);
+  }
+  requestAnimationFrame(gDraw);
+}
+requestAnimationFrame(gDraw);
+
+/* ===== 달 위상 ===== */
+const PER=29.5;
+function moonPath(d,cx,cy,r){const k=Math.cos(2*Math.PI*d/PER),rx=Math.abs(k)*r;
+  if(d>=PER/2){ // 하현~그믐: 왼쪽이 밝음
+    return `M${cx},${cy-r}A${r},${r} 0 0 0 ${cx},${cy+r}A${rx},${r} 0 0 ${k>0?1:0} ${cx},${cy-r}Z`}
+  return `M${cx},${cy-r}A${r},${r} 0 0 1 ${cx},${cy+r}A${rx},${r} 0 0 ${k>0?0:1} ${cx},${cy-r}Z`}
+function phase(d){if(d<1||d>28.6)return['삭','안 보여요. 일식이 일어날 수 있는 때'];if(d<6)return['초승달','해 진 뒤 서쪽 하늘에 잠깐, 오른쪽이 가늘게'];if(d<9.5)return['상현달','저녁에 남쪽 하늘, 오른쪽 반원'];if(d<13.5)return['상현~보름 사이','저녁 하늘, 오른쪽이 더 넓게 밝음'];if(d<16.5)return['보름달(망)','해 질 때 동쪽에서 떠서 밤새 보여요. 월식이 일어날 수 있는 때'];if(d<20.5)return['보름~하현 사이','밤늦게 떠서 새벽까지, 왼쪽이 더 넓게 밝음'];if(d<24.5)return['하현달','새벽에 남쪽 하늘, 왼쪽 반원'];return['그믐달','해 뜨기 전 동쪽 하늘에 잠깐, 왼쪽이 가늘게']}
+function moonDraw(){
+  const d=+$('#msl').value,svg=$('#msvg');const w=svg.clientWidth||300,h=svg.clientHeight||280;
+  const ex=w*.56,ey=h/2,R=Math.min(w*.36,h*.38);const th=Math.PI+2*Math.PI*d/PER;const mx=ex+R*Math.cos(th),my=ey-R*Math.sin(th);
+  let rays='';for(let i=0;i<5;i++){const y=h*(.15+i*.175);rays+=`<path d="M6 ${y}h${w*.14}" stroke="#ee8417" stroke-width="2" marker-end="url(#ar)"/>`}
+  svg.innerHTML=`<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ee8417"/></marker></defs>
+  <text x="8" y="16" font-size="12" fill="#ee8417">햇빛 →</text>${rays}
+  <circle cx="${ex}" cy="${ey}" r="${R}" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="4 5"/>
+  <g transform="translate(${ex},${ey})"><circle r="18" fill="#1d3f8a"/><path d="M0,-18A18,18 0 0 0 0,18Z" fill="#4c8ef0"/></g>
+  <text x="${ex}" y="${ey+34}" text-anchor="middle" font-size="12" fill="currentColor">지구</text>
+  <g transform="translate(${mx},${my})"><circle r="10" fill="#444b5c"/><path d="M0,-10A10,10 0 0 0 0,10Z" fill="#f4f1de"/></g>
+  <path d="M${ex+R*0.72},${ey-R*0.72}a${R*.2},${R*.2} 0 0 0 ${-R*.28},${-R*.12}" fill="none" stroke="currentColor" stroke-opacity=".45" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="${w-8}" y="${h-10}" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".6">북극 위에서 본 모습</text>`;
+  svg.style.color=getComputedStyle(document.body).color;
+  $('#mface').innerHTML=`<circle cx="60" cy="60" r="50" fill="#2a3150"/>${d<0.5||d>29?'':`<path d="${moonPath(d,60,60,50)}" fill="#f6f0c8"/>`}`;
+  const [n,t]=phase(d);$('#mname').textContent=n;$('#mday').textContent='음력 약 '+Math.max(1,Math.round(d+1))+'일';$('#mval').textContent=d.toFixed(1)+'일째';
+  $('#mnote').innerHTML=`<b>${n}</b> — ${t}`;
+}
+$('#msl').addEventListener('input',moonDraw);new ResizeObserver(moonDraw).observe($('#msvg'));
+
+/* ===== 문제 ===== */
+let qu='all',qs=[],qi=0,qok=0,qwrong=[];
+function renderQStart(){
+  chipRow($('#qchips'),[['all','전체'],...Object.keys(U).map(k=>[k,U[k].n]),['wrong','오답만']],qu,k=>{qu=k;renderQStart()});
+  const pool=getPool();$('#qinfo').textContent=`이 범위 문제 ${pool.length}개`;$('#q10').disabled=$('#qall').disabled=!pool.length;
+}
+function getPool(){return qu==='all'?ALL:qu==='wrong'?wrong.map(byId).filter(Boolean):ALL.filter(x=>x.u===qu)}
+$('#q10').onclick=()=>startQuiz(shuffle(getPool()).slice(0,10));
+$('#qall').onclick=()=>startQuiz(shuffle(getPool()));
+$('#qquit').onclick=()=>showStart();
+function showStart(){$('#qstart').hidden=false;$('#qplay').hidden=true;$('#qend').hidden=true;renderQStart()}
+function startQuiz(list){if(!list.length)return;qs=list.map(q=>{const idx=q.o.length===2?[0,1]:shuffle(q.o.map((_,i)=>i));return{...q,ord:idx}});qi=0;qok=0;qwrong=[];$('#qstart').hidden=true;$('#qend').hidden=true;$('#qplay').hidden=false;showQ()}
+function showQ(){const q=qs[qi];$('#qpos').innerHTML=`<b style="color:${U[q.u].c}">${U[q.u].n}</b> · ${qi+1} / ${qs.length}`;$('#qbar').style.width=(qi/qs.length*100)+'%';
+  $('#qtext').textContent=q.q;$('#qexp').innerHTML='';$('#qopts').dataset.done='0';
+  $('#qopts').innerHTML=q.ord.map((oi,n)=>`<button class="opt" data-i="${oi}">${q.o.length===2?'':['①','②','③','④','⑤'][n]+' '}${esc(q.o[oi])}</button>`).join('');
+}
+$('#qopts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||$('#qopts').dataset.done==='1')return;$('#qopts').dataset.done='1';
+  const q=qs[qi],pick=+b.dataset.i,ok=pick===q.a;
+  document.querySelectorAll('#qopts .opt').forEach(x=>{if(+x.dataset.i===q.a)x.classList.add('ok');else if(x===b)x.classList.add('no')});
+  const s=stats[q.id]||{r:0,w:0};ok?s.r++:s.w++;s.last=ok;stats[q.id]=s;store.set('stats',stats);
+  if(ok){qok++;wrong=wrong.filter(x=>x!==q.id)}else{qwrong.push(q.id);if(!wrong.includes(q.id))wrong.unshift(q.id)}store.set('wrong',wrong);
+  $('#qexp').innerHTML=`<div class="exp"><div class="v" style="color:${ok?'var(--ok)':'var(--no)'}">${ok?'정답!':'아쉬워요 — 정답은 '+esc(q.o[q.a])}</div>${esc(q.e)}</div><div class="row" style="margin-top:12px"><button class="btn main" id="qnext">${qi<qs.length-1?'다음 문제':'결과 보기'}</button></div>`;
+  $('#qnext').onclick=()=>{$('#qopts').dataset.done='0';qi++;qi<qs.length?showQ():endQuiz()};$('#qnext').focus();
+});
+function endQuiz(){$('#qplay').hidden=true;const pct=Math.round(qok/qs.length*100);
+  const msg=pct===100?'완벽해요! 이 실력 그대로 시험장에 가면 돼요.':pct>=80?'아주 잘했어요! 틀린 것만 다시 보면 만점이에요.':pct>=60?'좋아요! 개념 정리의 노란 부분을 한 번 더 보고 오답을 다시 풀어 봐요.':'괜찮아요, 지금 틀린 게 시험에서 맞는 거예요. 개념부터 차근차근!';
+  $('#qend').innerHTML=`<div class="sub">${qok} / ${qs.length} 맞힘</div><div class="score" style="margin:8px 0">${pct}점</div><p>${msg}</p>${qwrong.length?`<ul style="text-align:left;padding-left:20px">${qwrong.map(id=>{const q=byId(id);return`<li style="margin:8px 0">${esc(q.q)}<br><span class="sub">정답: ${esc(q.o[q.a])}</span></li>`}).join('')}</ul>`:''}<div class="row" style="justify-content:center;margin-top:12px">${qwrong.length?'<button class="btn main" id="qre">틀린 문제 다시</button>':''}<button class="btn" id="qback">처음으로</button></div>`;
+  $('#qend').hidden=false;const ids=qwrong.slice();
+  if($('#qre'))$('#qre').onclick=()=>startQuiz(shuffle(ids.map(byId)));$('#qback').onclick=showStart;
+}
+renderQStart();
+
+/* ===== 암기카드 ===== */
+let fu='all',fl=[],fi=0;
+function fBuild(){fl=fu==='all'?Object.keys(F).flatMap(u=>F[u].map(c=>[...c,u])):F[fu].map(c=>[...c,fu]);fi=0;fShow()}
+function fShow(){chipRow($('#fchips'),[['all','전체'],...Object.keys(U).map(k=>[k,U[k].n])],fu,k=>{fu=k;fBuild()});
+  const c=fl[fi];$('#flip').classList.remove('on');
+  $('#ffront').innerHTML=`<span>${c[0]}</span><small style="color:${U[c[2]].c}">${U[c[2]].n}</small>`;$('#fback').innerHTML=c[1];$('#fpos').textContent=`${fi+1} / ${fl.length}`}
+$('#flip').onclick=()=>$('#flip').classList.toggle('on');
+$('#flip').onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();$('#flip').classList.toggle('on')}};
+$('#fnext').onclick=()=>{fi=(fi+1)%fl.length;fShow()};$('#fprev').onclick=()=>{fi=(fi-1+fl.length)%fl.length;fShow()};
+$('#fshuf').onclick=()=>{fl=shuffle(fl);fi=0;fShow()};
+document.addEventListener('keydown',e=>{if(!$('#v-card').classList.contains('on'))return;if(e.key==='ArrowRight')$('#fnext').click();if(e.key==='ArrowLeft')$('#fprev').click()});
+fBuild();
+
+renderHome();
+}
+</script>
+</body>
+</html>

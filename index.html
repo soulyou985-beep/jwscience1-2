@@ -67,6 +67,8 @@ button,select,input{font:inherit;color:inherit}
 .sec ul{margin:0;padding-left:20px}.sec li{margin:4px 0}
 .tip{background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:15px}
 .tip b{color:var(--frc)}
+.cf{margin:6px 0 12px;background:var(--soft);border-radius:14px;padding:10px 8px}
+.fg{display:block;width:100%;height:auto;color:var(--ink);font-family:"Noto Sans KR",sans-serif}.fg text{font-size:13px;fill:currentColor}
 mark{background:light-dark(#fff1a8,#5a4d12);color:inherit;padding:0 2px;border-radius:3px}
 table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
 th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}th{background:var(--soft)}
@@ -112,6 +114,7 @@ nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1.5
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="mk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b7385"/></marker><marker id="mr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#e2475b"/></marker><marker id="mb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#2f7de1"/></marker><marker id="mo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ee8417"/></marker><marker id="mg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1e9e62"/></marker></defs></svg>
 <main>
 
 <!-- HOME -->
@@ -336,6 +339,165 @@ frc:[
 ['물체의 무게는 달에서 지구의 약 ⅙이다.',['O','X'],0,'달의 중력이 지구의 약 ⅙이라 무게도 ⅙. 질량은 같아요!']
 ]};
 
+/* ===== 개념 그림 ===== */
+const FG=(()=>{
+const CL={k:'#6b7385',r:'#e2475b',b:'#2f7de1',o:'#ee8417',g:'#1e9e62'};
+let sd=1;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
+const A=(x1,y1,x2,y2,c='k',w=2)=>`<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${CL[c]}" stroke-width="${w}" marker-end="url(#m${c})"/>`;
+const T=(x,y,s,o='')=>`<text x="${x}" y="${y}" ${o}>${s}</text>`;
+const TM=(x,y,s,o='')=>T(x,y,s,'text-anchor="middle" '+o);
+const S=(h,b)=>`<svg class="fg" viewBox="0 0 340 ${h}" role="img">${b}</svg>`;
+const L=(x1,y1,x2,y2,o='stroke="currentColor" stroke-opacity=".35"')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" ${o}/>`;
+// 입자 (화살표 선택)
+function P(x,y,w,h,n,r,col,seed,al=0,ac='k',fx){sd=seed;let o='';for(let i=0;i<n;i++){let px,py;if(fx){[px,py]=fx()}else{px=x+r+rnd()*(w-2*r);py=y+r+rnd()*(h-2*r)}o+=`<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${r}" fill="${col}"/>`;if(al){const a=rnd()*6.283;o+=A(px+Math.cos(a)*r,py+Math.sin(a)*r,px+Math.cos(a)*(r+al),py+Math.sin(a)*(r+al),ac,1.5)}}return o}
+// 피스톤 실린더
+function cyl(x,w,top,bot,n,seed,tint,al,wt,lab){let o=`<rect x="${x}" y="${top}" width="${w}" height="${bot-top}" fill="${tint}"/>`;
+ o+=`<path d="M${x},18V${bot}H${x+w}V18" fill="none" stroke="currentColor" stroke-width="2.5"/>`;
+ o+=P(x+3,top+7,w-6,bot-top-9,n,4.5,'#2f7de1',seed,al);
+ o+=`<rect x="${x+2}" y="${top-6}" width="${w-4}" height="6" fill="currentColor"/>`;
+ for(let i=0;i<wt;i++)o+=`<rect x="${x+w/2-17}" y="${top-17-i*11}" width="34" height="9" rx="2" fill="#e2475b"/>`;
+ return o+TM(x+w/2,bot+16,lab)}
+function spring(x,y0,y1,c='currentColor'){const n=9,h=(y1-y0)/(n+1);let d=`M${x},${y0}v${h/2}`;for(let i=0;i<n;i++)d+=`l${i%2?-7:7},${h/2}l${i%2?7:-7},${h/2}`;return `<path d="${d}V${y1}" fill="none" stroke="${c}" stroke-width="2"/>`}
+function phs(d,cx,cy,r){const k=Math.cos(2*Math.PI*d/29.5),rx=Math.abs(k)*r;if(d<0.3)return '';
+ if(d>=14.75)return `M${cx},${cy-r}A${r},${r} 0 0 0 ${cx},${cy+r}A${rx},${r} 0 0 ${k>0?1:0} ${cx},${cy-r}Z`;
+ return `M${cx},${cy-r}A${r},${r} 0 0 1 ${cx},${cy+r}A${rx},${r} 0 0 ${k>0?0:1} ${cx},${cy-r}Z`}
+const half=(x,y,r,lit,dark)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${dark}"/><path d="M${x},${y-r}A${r},${r} 0 0 0 ${x},${y+r}Z" fill="${lit}"/>`;
+const F={};
+
+/* ---------- 기체 ---------- */
+F.gas0=S(132,`<rect x="20" y="8" width="300" height="100" rx="12" fill="#2f7de1" fill-opacity=".06" stroke="currentColor" stroke-opacity=".3"/>${P(20,8,300,100,16,7,'#2f7de1',7,15)}${TM(170,126,'입자는 스스로, 모든 방향으로, 끊임없이 움직여요')}`);
+F.gas1=(()=>{let o='';const st=[[.18,.12],[.55,.45],[1,1]],lb=['떨어뜨린 직후','시간이 지나면','골고루 퍼짐'];
+ st.forEach(([sx,sy],i)=>{const x=18+i*110,y=12,w=84,h=92;sd=11+i;
+  o+=`<rect x="${x}" y="${y+14}" width="${w}" height="${h-14}" fill="#2f7de1" fill-opacity=".12"/><path d="M${x},${y}V${y+h}H${x+w}V${y}" fill="none" stroke="currentColor" stroke-width="2"/>`;
+  o+=P(0,0,0,0,24,3.6,'#7b3fd1',20+i,0,'k',()=>{let px=x+w/2+(rnd()-.5)*sx*(w-10),py=y+18+rnd()*sy*(h-24);return[px,py]});
+  o+=TM(x+w/2,y+h+16,lb[i]);if(i<2)o+=A(x+w+4,y+50,x+w+22,y+50,'k',2)});
+ return S(150,o+TM(170,144,'확산 빠르기: 진공 > 기체 > 액체 · 온도가 높을수록 빨라요','font-weight="700"'))})();
+F.gas2=(()=>{let o=`<rect x="30" y="70" width="170" height="62" fill="#2f7de1" fill-opacity=".2"/><path d="M30,40V132H200V40" fill="none" stroke="currentColor" stroke-width="2"/>`;
+ o+=P(32,72,166,58,22,4.5,'#2f7de1',5);
+ [[70,50],[120,38],[165,54]].forEach(([x,y])=>{o+=`<circle cx="${x}" cy="${y}" r="4.5" fill="#2f7de1" fill-opacity=".55"/>`+A(x,y-6,x,y-24,'b',1.5)});
+ o+=`<circle cx="290" cy="32" r="15" fill="#ee8417"/>`;for(let i=0;i<8;i++){const a=i*Math.PI/4;o+=L(290+Math.cos(a)*19,32+Math.sin(a)*19,290+Math.cos(a)*25,32+Math.sin(a)*25,'stroke="#ee8417" stroke-width="2"')}
+ o+=`<path d="M228,70h40m-30,10h46m-36,10h32" stroke="currentColor" stroke-opacity=".5" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+ o+=T(36,30,'표면의 입자가 기체로 날아가요');o+=T(222,116,'온도↑ 습도↓');o+=T(222,134,'바람↑ 표면적↑');
+ return S(146,o)})();
+F.gas3=(()=>{let o=`<circle cx="100" cy="80" r="62" fill="#2f7de1" fill-opacity=".08" stroke="currentColor" stroke-width="2"/><path d="M100,142l-6,12h12z" fill="currentColor"/>`;
+ sd=3;o+=P(0,0,0,0,14,5,'#2f7de1',3,13,'k',()=>{const a=rnd()*6.283,d=Math.sqrt(rnd())*48;return[100+Math.cos(a)*d,80+Math.sin(a)*d]});
+ for(let i=0;i<8;i++){const a=i*Math.PI/4;o+=A(100+Math.cos(a)*64,80+Math.sin(a)*64,100+Math.cos(a)*82,80+Math.sin(a)*82,'r',2.5)}
+ o+=T(196,52,'입자가 벽에 충돌 → 압력','font-weight="700"')+T(196,76,'모든 방향으로 같은 크기')+T(196,94,'→ 풍선이 둥글다')+T(196,118,'충돌 횟수↑ → 압력↑');
+ return S(168,o)})();
+F.gas4=(()=>{let o=cyl(14,72,60,150,10,8,'rgba(47,125,225,.1)',9,1,'1기압 · 부피 V')+cyl(108,72,105,150,10,8,'rgba(47,125,225,.18)',9,2,'2기압 · 부피 ½V');
+ o+=`<path d="M215,20V140H330" fill="none" stroke="currentColor" stroke-width="1.5"/>`;let d='';for(let p=.8;p<=4.01;p+=.1){const x=215+(p-.55)*31,y=140-(1/p)*96;d+=(d?'L':'M')+x.toFixed(1)+','+y.toFixed(1)}
+ o+=`<path d="${d}" fill="none" stroke="#2f7de1" stroke-width="3"/>`+T(206,16,'부피')+T(300,156,'압력')+TM(272,176,'압력 × 부피 = 일정','font-weight="700"');
+ return S(184,o)})();
+F.gas5=(()=>{let o=cyl(14,72,80,150,10,4,'rgba(47,125,225,.15)',6,0,'차가울 때')+cyl(108,72,42,150,10,4,'rgba(226,71,91,.14)',17,0,'뜨거울 때');
+ o+=`<path d="M215,20V140H330" fill="none" stroke="currentColor" stroke-width="1.5"/>`+L(250,20,250,140,'stroke="currentColor" stroke-dasharray="3 4" stroke-opacity=".5"');
+ o+=`<path d="M218,110L326,38" stroke="#e2475b" stroke-width="3"/><circle cx="250" cy="88.7" r="4" fill="#e2475b"/>`+T(206,16,'부피')+T(296,156,'온도(℃)')+TM(250,154,'0℃',`font-size="11"`)+T(334,128,'0℃에도 부피 있음',`font-size="10" text-anchor="end"`)+TM(266,176,'온도↑ → 부피↑ (직선)','font-weight="700"');
+ return S(184,o)})();
+
+/* ---------- 태양계 ---------- */
+F.sol0=(()=>{const cx=105,cy=118,R=70,ax=cx-R*Math.sin(20*Math.PI/180),ay=cy-R*Math.cos(20*Math.PI/180),tx=ax-18*.342,ty=ay-18*.94;
+ let o=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="#2f7de1" fill-opacity=".15" stroke="#2f7de1" stroke-width="2"/>`;
+ [[tx,ty],[cx,cy-R],[140,cy-Math.sqrt(R*R-35*35)]].forEach(([x,y])=>o+=A(x,4,x,y-2,'o',2));
+ o+=`<line x1="${ax}" y1="${ay}" x2="${tx}" y2="${ty}" stroke="currentColor" stroke-width="3"/>`;
+ o+=L(cx,cy,ax,ay,'stroke="currentColor" stroke-dasharray="4 3"')+L(cx,cy,cx,cy-R,'stroke="currentColor" stroke-dasharray="4 3"');
+ o+=`<path d="M${cx},${cy-22}A22,22 0 0 0 ${(cx-22*.342).toFixed(1)},${(cy-22*.94).toFixed(1)}" fill="none" stroke="#e2475b" stroke-width="2.5"/>`+T(cx-30,cy-26,'7.2°','fill="#e2475b" font-weight="700"');
+ o+=`<rect x="${cx-4}" y="${cy-R}" width="8" height="10" fill="currentColor" fill-opacity=".6"/>`;
+ o+=T(2,58,'알렉산드리아',`font-size="11"`)+T(cx+6,cy-R+20,'시에네(우물)',`font-size="11"`)+T(2,16,'햇빛(평행)','fill="#ee8417" font-size="11"');
+ o+=T(186,26,'가정',`font-size="12" font-weight="700"`)+T(186,44,'① 지구는 완전한 구',`font-size="12"`)+T(186,62,'② 햇빛은 평행',`font-size="12"`)+T(186,92,'7.2° : 925km','font-weight="700"')+T(186,112,'= 360° : 지구 둘레','font-weight="700"')+T(186,136,'→ 약 46,250km','fill="#e2475b" font-weight="700"')+T(186,164,'막대 그림자 각 = 중심각',`font-size="11"`)+T(186,180,'(엇각)',`font-size="11"`);
+ return S(196,o)})();
+F.sol1=(()=>{let o=`<ellipse cx="20" cy="66" rx="10" ry="6" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="66" r="3" fill="currentColor"/>`;
+ o+=L(28,66,300,40,'stroke="currentColor" stroke-dasharray="4 4" stroke-opacity=".6"')+L(28,66,300,92,'stroke="currentColor" stroke-dasharray="4 4" stroke-opacity=".6"');
+ o+=`<line x1="88" y1="59.8" x2="88" y2="72.2" stroke="#ee8417" stroke-width="4"/><circle cx="300" cy="66" r="26" fill="#c9c6b8"/>`;
+ o+=TM(88,52,'동전 d','fill="#ee8417"')+TM(300,110,'달 D')+`<path d="M28,96H88" stroke="currentColor" marker-start="url(#mk)" marker-end="url(#mk)"/>`+TM(58,110,'l')+`<path d="M28,124H300" stroke="currentColor" marker-start="url(#mk)" marker-end="url(#mk)"/>`+TM(164,140,'L (지구~달 거리)');
+ o+=TM(190,22,'d : l = D : L  →  D = d × L ÷ l','font-weight="700"');
+ return S(148,o)})();
+F.sol2=(()=>{const cx=78,cy=82;let o=`<path d="M8,150H158" stroke="currentColor" stroke-opacity=".5"/>`+TM(83,166,'북쪽 하늘');
+ [18,34,50].forEach((r,i)=>{const a1=(40-i*8)*Math.PI/180,a2=a1-Math.PI/4;o+=`<path d="M${(cx+r*Math.cos(a1)).toFixed(1)},${(cy+r*Math.sin(a1)).toFixed(1)}A${r},${r} 0 0 0 ${(cx+r*Math.cos(a2)).toFixed(1)},${(cy+r*Math.sin(a2)).toFixed(1)}" fill="none" stroke="#2f7de1" stroke-width="2.5" marker-end="url(#mb)"/>`});
+ o+=`<path d="M${cx},${cy-6}l2,4 4,1 -3,3 1,4 -4,-2 -4,2 1,-4 -3,-3 4,-1z" fill="#ee8417"/>`+TM(cx,cy+18,'북극성',`font-size="11"`)+T(8,16,'시계 반대 방향, 1시간에 15°','font-weight="700"');
+ const mini=(x,lab,fn)=>`<path d="M${x},140H${x+52}" stroke="currentColor" stroke-opacity=".5"/>${fn(x)}${TM(x+26,160,lab)}`;
+ o+=mini(178,'동쪽',x=>[0,16,32].map(d=>A(x+d,138,x+d+18,108,'b',2)).join(''));
+ o+=mini(234,'남쪽',x=>`<path d="M${x+4},138Q${x+26},70 ${x+48},138" fill="none" stroke="#2f7de1" stroke-width="2" marker-end="url(#mb)"/>`);
+ o+=mini(290,'서쪽',x=>[0,16,32].map(d=>A(x+d-6,104,x+d+12,136,'b',2)).join(''));
+ o+=T(178,40,'동 → 서로',`font-size="11"`)+T(178,56,'뜨고 져요',`font-size="11"`);
+ return S(172,o)})();
+F.sol3=(()=>{let o=`<ellipse cx="170" cy="100" rx="96" ry="44" fill="none" stroke="currentColor" stroke-dasharray="4 4" stroke-opacity=".5"/><circle cx="170" cy="100" r="17" fill="#ee8417"/>`+TM(170,104,'태양',`font-size="11" fill="#fff"`);
+ o+=half(170,144,9,'#5c9bf0','#1d3f8a').replace('M170,135A9,9 0 0 0 170,153Z','M161,144A9,9 0 0 1 179,144Z');
+ o+=A(266,112,266,88,'k',2)+T(258,104,'공전',`font-size="11" text-anchor="end"`);
+ o+=A(170,156,170,184,'b',2)+TM(170,200,'한밤중 남쪽 하늘 = 태양 반대편 별자리 (보임)','font-weight="700" fill="#2f7de1"');
+ o+=TM(170,26,'태양 쪽 별자리 = 낮이라 안 보임','fill-opacity=".7"')+A(170,78,170,36,'o',1.5);
+ o+=TM(170,222,'지구가 하루 약 1°씩 공전하면',`font-size="12"`)+TM(170,240,'태양이 별자리 사이를 서→동으로 (연주 운동)',`font-size="12"`);
+ return S(250,o)})();
+F.sol4=(()=>{const ex=170,ey=130;let o='';for(let i=0;i<4;i++)o+=A(4,40+i*50,30,40+i*50,'o',2);o+=T(4,26,'햇빛','fill="#ee8417" font-size="11"');
+ o+=`<circle cx="${ex}" cy="${ey}" r="52" fill="none" stroke="currentColor" stroke-dasharray="3 4" stroke-opacity=".45"/>`+half(ex,ey,14,'#5c9bf0','#1d3f8a')+TM(ex,ey+28,'지구',`font-size="11"`);
+ const nm=['삭(1일)','초승달','상현달(7~8일)','','망·보름달(15일)','','하현달(22~23일)','그믐달'];
+ for(let i=0;i<8;i++){const d=i*29.5/8,th=Math.PI+2*Math.PI*d/29.5,c=Math.cos(th),s=Math.sin(th);
+  o+=half(+(ex+52*c).toFixed(1),+(ey-52*s).toFixed(1),7,'#f4f1de','#444b5c');
+  const fx=+(ex+96*c).toFixed(1),fy=+(ey-96*s).toFixed(1);o+=`<circle cx="${fx}" cy="${fy}" r="12" fill="#2a3150"/><path d="${phs(d,fx,fy,12)}" fill="#f6f0c8"/>`;
+  if(nm[i])o+=TM(fx,fy+(s>0.5?-17:27),nm[i],`font-size="11"`)}
+ o+=T(4,256,'바깥: 보이는 모양',`font-size="10" fill-opacity=".7"`);
+ return S(262,o)})();
+F.sol5=(()=>{let o=`<circle cx="34" cy="44" r="28" fill="#ee8417"/><polygon points="150,38 232,42 232,46 150,50" fill="currentColor" fill-opacity=".35"/><circle cx="150" cy="44" r="6" fill="#9c9a90"/><circle cx="250" cy="44" r="18" fill="#2f7de1"/>`;
+ o+=TM(34,90,'태양')+TM(150,90,'달')+TM(250,90,'지구')+T(110,16,'일식: 태양–달–지구 (삭)','font-weight="700"');
+ o+=`<circle cx="34" cy="142" r="28" fill="#ee8417"/><polygon points="160,124 160,160 300,149 300,135" fill="currentColor" fill-opacity=".35"/><circle cx="160" cy="142" r="18" fill="#2f7de1"/><circle cx="268" cy="142" r="7" fill="#b5523b"/>`;
+ o+=TM(160,180,'지구')+TM(268,180,'붉은 달')+T(96,112,'월식: 태양–지구–달 (망)','font-weight="700"');
+ return S(190,o)})();
+F.sol6=(()=>{const pl=[['수',1.6,'#9a9a9a'],['금',3,'#e3b25c'],['지',3.2,'#3a7bd5'],['화',2,'#c8553d'],['목',34,'#d9a066'],['토',28,'#e6c98a'],['천',13,'#7fd1d6'],['해',12.5,'#3f63d9']];
+ let x=10,o='',px=[];pl.forEach(([n,r,c],i)=>{const g=i===4?14:i===5||i===6?16:10;x+=(i?pl[i-1][1]:0)+(i?g:0)+r;px.push(x);
+  if(n==='토')o+=`<ellipse cx="${x}" cy="76" rx="${r*1.55}" ry="${r*.38}" fill="none" stroke="#c9a85e" stroke-width="3"/>`;
+  o+=`<circle cx="${x.toFixed(1)}" cy="76" r="${r}" fill="${c}"/>`;o+=TM(x.toFixed(1),126,n,`font-size="12"`)});
+ o+=`<path d="M6,134v6H68v-6M88,134v6H330v-6" fill="none" stroke="currentColor" stroke-opacity=".5"/>`+TM(37,156,'지구형')+TM(209,156,'목성형');
+ o+=T(6,18,'행성 크기 비교 (반지름 비율)','font-weight="700"');
+ return S(164,o)})();
+F.sol7=(()=>{let o=`<defs><radialGradient id="crn"><stop offset="60%" stop-color="#fff6d8" stop-opacity=".9"/><stop offset="100%" stop-color="#fff6d8" stop-opacity="0"/></radialGradient><radialGradient id="phs2" cx=".45" cy=".4"><stop offset="0" stop-color="#ffd35a"/><stop offset="1" stop-color="#ee8417"/></radialGradient></defs>`;
+ o+=`<circle cx="118" cy="102" r="96" fill="url(#crn)"/><circle cx="118" cy="102" r="62" fill="url(#phs2)" stroke="#d8342a" stroke-width="3"/>`;
+ sd=9;for(let i=0;i<40;i++){const a=rnd()*6.283,d=Math.sqrt(rnd())*54;o+=`<circle cx="${(118+Math.cos(a)*d).toFixed(1)}" cy="${(102+Math.sin(a)*d).toFixed(1)}" r="2.4" fill="#fff3b0" fill-opacity=".5"/>`}
+ o+=`<ellipse cx="98" cy="92" rx="7" ry="5" fill="#5a2a0a"/><ellipse cx="136" cy="118" rx="9" ry="6" fill="#5a2a0a"/><path d="M160,58C168,30 196,26 186,62" fill="none" stroke="#e2475b" stroke-width="6" stroke-linecap="round"/>`;
+ const lab=(tx,ty,s,px,py)=>L(tx-4,ty-4,px,py,'stroke="currentColor" stroke-opacity=".55"')+T(tx,ty,s,`font-size="12"`);
+ o+=lab(232,34,'홍염',188,40)+lab(232,70,'코로나(진주색)',210,80)+lab(232,104,'채층(붉은 층)',180,104)+lab(232,138,'흑점(온도 낮음)',145,120)+lab(232,172,'광구·쌀알 무늬',150,150);
+ return S(206,o)})();
+F.sol8=(()=>{let o=`<path d="M174,118L124,206M174,118L176,210M174,118L224,206" stroke="currentColor" stroke-width="3"/><rect x="160" y="96" width="28" height="24" rx="4" fill="currentColor" fill-opacity=".7"/>`;
+ o+=`<line x1="174" y1="108" x2="140" y2="150" stroke="currentColor" stroke-width="3"/><rect x="128" y="146" width="22" height="16" rx="3" fill="#e2475b"/>`;
+ o+=`<g transform="rotate(-22 174 84)"><rect x="90" y="72" width="176" height="24" rx="4" fill="#2f7de1"/><rect x="262" y="68" width="10" height="32" rx="2" fill="#9fd0ff" stroke="#2f7de1"/><rect x="140" y="58" width="60" height="9" rx="2" fill="#ee8417"/><rect x="78" y="78" width="14" height="12" fill="currentColor"/></g>`;
+ const lab=(tx,ty,s,px,py,a='start')=>L(px,py,a==='end'?tx+4:tx-4,ty-4,'stroke="currentColor" stroke-opacity=".55"')+T(tx,ty,s,`font-size="12" text-anchor="${a}"`);
+ o+=lab(334,86,'대물렌즈',272,50,'end')+lab(206,18,'보조 망원경',178,48)+lab(14,70,'접안렌즈',84,118)+lab(14,150,'균형추',128,154)+lab(226,128,'가대',188,108)+lab(240,200,'삼각대',214,190)+lab(14,110,'경통',120,110);
+ o+=T(14,20,'빛을 모음: 대물렌즈',`font-size="11" fill="#2f7de1"`)+T(14,36,'상을 확대: 접안렌즈',`font-size="11" fill="#2f7de1"`);
+ return S(214,o)})();
+
+/* ---------- 힘 ---------- */
+F.frc0=(()=>{let o=`<rect x="30" y="40" width="70" height="46" rx="4" fill="#e2475b" fill-opacity=".15" stroke="currentColor" stroke-width="2"/>`+A(100,63,206,63,'r',4)+`<circle cx="100" cy="63" r="5" fill="currentColor"/>`;
+ o+=TM(100,104,'작용점')+TM(206,48,'방향(화살표 끝)')+`<path d="M100,84H208" stroke="currentColor" stroke-opacity=".6" marker-start="url(#mk)" marker-end="url(#mk)"/>`+TM(255,90,'길이 = 크기');
+ o+=T(20,138,'2N = 1cm로 그리면',`font-size="12"`)+A(150,134,180,134,'r',3)+T(186,138,'2N',`font-size="12"`)+A(220,134,310,134,'r',3)+T(286,124,'6N (3cm)',`font-size="12"`);
+ return S(152,o)})();
+F.frc1=(()=>{let o=`<circle cx="84" cy="86" r="48" fill="#2f7de1" fill-opacity=".85"/>`;
+ [0,90,180,270,45].forEach(dg=>{const a=dg*Math.PI/180,x=84+Math.cos(a)*70,y=86+Math.sin(a)*70;o+=`<rect x="${(x-6).toFixed(1)}" y="${(y-6).toFixed(1)}" width="12" height="12" fill="#ee8417"/>`+A(84+Math.cos(a)*62,86+Math.sin(a)*62,84+Math.cos(a)*51,86+Math.sin(a)*51,'r',2.5)});
+ o+=TM(84,172,'중력: 지구 중심 방향','font-weight="700"');
+ o+=`<rect x="186" y="20" width="148" height="140" rx="12" fill="currentColor" fill-opacity=".05"/>`+TM(224,44,'지구','font-weight="700"')+TM(298,44,'달','font-weight="700"');
+ o+=`<circle cx="224" cy="68" r="12" fill="#2f7de1"/><circle cx="298" cy="68" r="8" fill="#9c9a90"/>`;
+ o+=TM(224,104,'질량 60kg')+TM(298,104,'질량 60kg')+TM(224,128,'무게 588N','fill="#e2475b" font-weight="700"')+TM(298,128,'무게 98N','fill="#e2475b" font-weight="700"')+TM(261,150,'질량 그대로, 무게 ⅙',`font-size="11"`);
+ return S(184,o)})();
+F.frc2=(()=>{let o=`<path d="M10,14H190" stroke="currentColor" stroke-width="4"/>`;
+ [[30,0,''],[90,24,'1N'],[150,48,'2N']].forEach(([x,e,w])=>{o+=spring(x,14,74+e);if(w)o+=`<rect x="${x-14}" y="${74+e}" width="28" height="22" rx="3" fill="#e2475b"/>`+TM(x,89+e,w,'fill="#fff" font-weight="700"');
+  o+=L(x-24,74,x+24,74,'stroke="currentColor" stroke-dasharray="3 3" stroke-opacity=".5"');if(e)o+=`<path d="M${x+22},74V${74+e}" stroke="#2f7de1" marker-start="url(#mb)" marker-end="url(#mb)"/>`+T(x+26,78+e/2,e/12+'cm','fill="#2f7de1" font-size="11"')});
+ o+=A(150,150,150,166,'r',2.5);o+=A(130,112,130,82,'b',2.5);
+ o+=T(206,36,'늘어난 길이 ∝ 무게','font-weight="700"')+T(206,68,'탄성력(파랑):',`font-size="12" fill="#2f7de1"`)+T(206,84,'원래 모양으로',`font-size="12"`)+T(206,100,'되돌아가려는 힘',`font-size="12"`)+T(206,124,'작용한 힘(빨강)과',`font-size="12"`)+T(206,140,'방향 반대·크기 같음',`font-size="12"`);
+ return S(176,o)})();
+F.frc3=(()=>{let o=`<path d="M8,96H170" stroke="currentColor" stroke-width="3"/><path d="M8,96l8,8M28,96l8,8M48,96l8,8M68,96l8,8M88,96l8,8M108,96l8,8M128,96l8,8M148,96l8,8" stroke="currentColor" stroke-opacity=".4"/>`;
+ o+=`<rect x="40" y="62" width="56" height="34" rx="3" fill="#ee8417" fill-opacity=".8"/>`+A(96,79,156,79,'b',3)+T(108,70,'끄는 힘','fill="#2f7de1" font-size="12"')+A(70,92,22,92,'r',3)+T(8,122,'마찰력: 운동 방향과 반대','fill="#e2475b" font-size="12" font-weight="700"')+T(40,50,'운동 →',`font-size="12"`);
+ o+=`<path d="M186,150H332V64Z" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="2"/>`;
+ const bx=262,by=105.2,ux=Math.cos(30.5*Math.PI/180),uy=-Math.sin(30.5*Math.PI/180),nx=uy,ny=-ux;
+ o+=`<g transform="translate(${bx},${by}) rotate(-30.5)"><rect x="-20" y="-24" width="40" height="24" rx="3" fill="#ee8417" fill-opacity=".8"/></g>`;
+ const sx=bx+nx*36-ux*14,sy=by+ny*36-uy*14;o+=A(sx,sy,sx+ux*40,sy+uy*40,'r',3)+T(250,40,'마찰력(빗면 위쪽)','fill="#e2475b" font-size="12" text-anchor="middle"');
+ const gx=bx-ux*26,gy=by-uy*26+8;o+=A(gx,gy,gx-ux*28,gy-uy*28,'k',2);
+ o+=T(186,172,'정지해 있어도 미끄러지려는',`font-size="11"`)+T(186,186,'반대쪽으로 작용',`font-size="11"`);
+ o+=T(8,148,'넓이와 무관!',`font-size="12" font-weight="700"`)+T(8,166,'거칠수록·무거울수록↑',`font-size="12"`);
+ return S(194,o)})();
+F.frc4=(()=>{const sc=(x,v)=>`<path d="M${x-16},10H${x+16}" stroke="currentColor" stroke-width="4"/><line x1="${x}" y1="10" x2="${x}" y2="20" stroke="currentColor" stroke-width="2"/><rect x="${x-11}" y="20" width="22" height="52" rx="4" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="2"/>${TM(x,52,v,'font-weight="700" fill="#e2475b"')}<line x1="${x}" y1="72" x2="${x}" y2="98" stroke="currentColor" stroke-width="1.5"/>`;
+ let o=sc(70,'10N')+`<rect x="54" y="98" width="32" height="28" rx="3" fill="#ee8417"/>`+TM(70,150,'공기 중');
+ o+=`<rect x="190" y="88" width="120" height="62" fill="#2f7de1" fill-opacity=".22"/><path d="M190,70V150H310V70" fill="none" stroke="currentColor" stroke-width="2"/>`;
+ o+=sc(250,'7N')+`<rect x="234" y="98" width="32" height="28" rx="3" fill="#ee8417"/>`+A(222,128,222,96,'b',3)+T(216,116,'부력','fill="#2f7de1" font-weight="700" text-anchor="end"')+TM(250,168,'물속');
+ o+=TM(170,192,'부력 = 10N − 7N = 3N (위쪽, 중력과 반대)','font-weight="700"');
+ return S(200,o)})();
+return F})();
+
 /* ===== 심화 포인트 ===== */
 const CX={
 gas:['“압력 <b>1기압 더</b>”와 “압력 <b>2배</b>”는 달라요 → 먼저 나중 압력을 구하고 압력×부피 = 일정','표 문제: 처음 압력×부피를 구해 두고 빈칸은 나눗셈','물속 공기 방울: 깊을수록 압력↑ → 올라오면 부피↑ (수심 20m ≈ 3기압)','부피가 못 변하는 통을 가열하면 → <b>압력이 커져요</b> (충돌이 세지고 잦아짐)','샤를 그래프는 직선 → 일정 온도마다 같은 양씩 늘어요','〈보기〉에 “입자 크기·개수가 변한다”가 나오면 무조건 ✗'],
@@ -445,7 +607,7 @@ let cu='gas';
 function chipRow(el,list,cur,fn){el.innerHTML=list.map(([k,n])=>`<button class="chip${k===cur?' on':''}" data-u="${k}">${n}</button>`).join('');el.onclick=e=>{const c=e.target.closest('.chip');if(c)fn(c.dataset.u)}}
 function renderCon(){
   chipRow($('#cchips'),Object.keys(U).map(k=>[k,U[k].n]),cu,k=>{cu=k;renderCon()});
-  $('#cbody').innerHTML=`<p class="sub">${U[cu].b} · ${U[cu].p}</p>`+C[cu].map(s=>`<div class="card sec" style="--uc:${U[cu].c}"><h3>${s.t}</h3><ul>${s.l.map(x=>`<li>${x}</li>`).join('')}</ul>${s.tbl||''}${s.tip?`<p class="tip">${s.tip}</p>`:''}</div>`).join('')+`<div class="card sec" style="--uc:var(--ink)"><h3>★ 심화 포인트 — 고난도 문제 공략</h3><ul>${CX[cu].map(x=>`<li>${x}</li>`).join('')}</ul></div>`+`<div class="row"><button class="btn main" id="cgo">이 단원 심화 문제 풀기</button></div>`;
+  $('#cbody').innerHTML=`<p class="sub">${U[cu].b} · ${U[cu].p}</p>`+C[cu].map((s,i)=>`<div class="card sec" style="--uc:${U[cu].c}"><h3>${s.t}</h3>${FG[cu+i]?`<figure class="cf">${FG[cu+i]}</figure>`:''}<ul>${s.l.map(x=>`<li>${x}</li>`).join('')}</ul>${s.tbl||''}${s.tip?`<p class="tip">${s.tip}</p>`:''}</div>`).join('')+`<div class="card sec" style="--uc:var(--ink)"><h3>★ 심화 포인트 — 고난도 문제 공략</h3><ul>${CX[cu].map(x=>`<li>${x}</li>`).join('')}</ul></div>`+`<div class="row"><button class="btn main" id="cgo">이 단원 심화 문제 풀기</button></div>`;
   $('#cgo').onclick=()=>{qu=cu;renderQStart();startQuiz(shuffle(ALL.filter(x=>x.u===cu&&x.lv==='h')).slice(0,10));go('quiz')};
 }
 renderCon();
